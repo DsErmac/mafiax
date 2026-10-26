@@ -1,0 +1,139 @@
+extends Node
+## Autoload "Audio": sound effects, crossfaded music, and automatic button sounds.
+
+const SFX_DIR := "res://assets/audio/sfx_%s.wav"
+const MUSIC_DIR := "res://assets/audio/music_%s.wav"
+
+var _cache: Dictionary = {}
+var _sfx_players: Array[AudioStreamPlayer] = []
+var _music: Array[AudioStreamPlayer] = []
+var _current_music := ""
+var _music_slot := 0
+var _music_tween: Tween
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for bus in ["Music", "SFX"]:
+		if AudioServer.get_bus_index(bus) == -1:
+			AudioServer.add_bus()
+			var i := AudioServer.get_bus_count() - 1
+			AudioServer.set_bus_name(i, bus)
+			AudioServer.set_bus_send(i, "Master")
+	for i in 10:
+		var p := AudioStreamPlayer.new()
+		p.bus = "SFX"
+		add_child(p)
+		_sfx_players.append(p)
+	for i in 2:
+		var m := AudioStreamPlayer.new()
+		m.bus = "Music"
+		m.volume_db = -80.0
+		add_child(m)
+		_music.append(m)
+	var gs := get_node_or_null("/root/GameSettings")
+	if gs:
+		gs.changed.connect(_apply_volumes)
+	_apply_volumes()
+	get_tree().node_added.connect(_on_node_added)
+
+
+func _apply_volumes() -> void:
+	var gs := get_node_or_null("/root/GameSettings")
+	var mv: float = gs.music_volume if gs else 0.7
+	var sv: float = gs.sfx_volume if gs else 0.9
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(maxf(mv, 0.0001)) - 4.0)
+	AudioServer.set_bus_mute(AudioServer.get_bus_index("Music"), mv <= 0.001)
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"), linear_to_db(maxf(sv, 0.0001)))
+	AudioServer.set_bus_mute(AudioServer.get_bus_index("SFX"), sv <= 0.001)
+
+
+func _stream(path: String) -> AudioStream:
+	if not _cache.has(path):
+		_cache[path] = load(path) if ResourceLoader.exists(path) else null
+	return _cache[path]
+
+
+func play(sound: String, volume_db: float = 0.0, pitch_variance: float = 0.0) -> void:
+	if _sfx_players.is_empty():
+		return  # not initialised yet (e.g. headless test scripts)
+	var s := _stream(SFX_DIR % sound)
+	if s == null:
+		return
+	for p in _sfx_players:
+		if not p.playing:
+			p.stream = s
+			p.volume_db = volume_db
+			p.pitch_scale = 1.0 + randf_range(-pitch_variance, pitch_variance)
+			p.play()
+			return
+	# all busy: steal the first
+	_sfx_players[0].stream = s
+	_sfx_players[0].play()
+
+
+func play_music(track: String, fade: float = 1.2) -> void:
+	if _music.is_empty():
+		return
+	if track == _current_music:
+		return
+	_current_music = track
+	var s := _stream(MUSIC_DIR % track)
+	var old := _music[_music_slot]
+	_music_slot = 1 - _music_slot
+	var nw := _music[_music_slot]
+	if _music_tween:
+		_music_tween.kill()
+	_music_tween = create_tween().set_parallel(true)
+	_music_tween.tween_property(old, "volume_db", -80.0, fade)
+	if s:
+		var wav := s as AudioStreamWAV
+		if wav and wav.loop_mode == AudioStreamWAV.LOOP_DISABLED:
+			wav = wav.duplicate()
+			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			wav.loop_begin = 0
+			wav.loop_end = wav.data.size() / 2  # 16-bit mono samples
+			_cache[MUSIC_DIR % track] = wav
+			s = wav
+		nw.stream = s
+		nw.volume_db = -80.0
+		nw.play()
+		_music_tween.tween_property(nw, "volume_db", 0.0, fade)
+	_music_tween.chain().tween_callback(func() -> void:
+		if old.volume_db <= -79.0:
+			old.stop())
+
+
+func stop_music(fade: float = 0.8) -> void:
+	if _music.is_empty():
+		return
+	_current_music = ""
+	for m in _music:
+		var t := create_tween()
+		t.tween_property(m, "volume_db", -80.0, fade)
+
+
+#region Automatic button feedback
+
+func _on_node_added(n: Node) -> void:
+	if n is BaseButton and not n.has_meta("silent"):
+		var b := n as BaseButton
+		b.mouse_entered.connect(func() -> void: _hover(b))
+		b.pressed.connect(func() -> void: play("click", 0.0, 0.04))
+		b.mouse_exited.connect(func() -> void: _unhover(b))
+
+
+func _hover(b: BaseButton) -> void:
+	if b.disabled:
+		return
+	play("hover", -6.0, 0.05)
+	b.pivot_offset = b.size / 2.0
+	var t := b.create_tween()
+	t.tween_property(b, "scale", Vector2(1.06, 1.06), 0.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _unhover(b: BaseButton) -> void:
+	var t := b.create_tween()
+	t.tween_property(b, "scale", Vector2.ONE, 0.12)
+
+#endregion

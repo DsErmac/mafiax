@@ -1,0 +1,515 @@
+[gd_scene load_steps=10 format=3]
+[ext_resource type="Script" path="res://scripts/ui/auth_screen.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/MenuBackdrop.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/logo.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/spinner.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_check.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_cross.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_shield.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_hand.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_home.png" id="9"]
+
+[node name="AuthScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Backdrop" parent="." instance=ExtResource("2")]
+layout_mode = 1
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.02, 0.15, 0.5)
+
+[node name="Logo" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -240.0
+offset_top = 14.0
+offset_right = 240.0
+offset_bottom = 176.0
+grow_horizontal = 2
+pivot_offset = Vector2(240, 80)
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heading" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -380.0
+offset_top = 170.0
+offset_right = 380.0
+offset_bottom = 212.0
+grow_horizontal = 2
+theme_type_variation = &"TitleLabel"
+text = "Choose how you want to play"
+horizontal_alignment = 1
+
+[node name="Cards" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -480.0
+offset_top = 222.0
+offset_right = 480.0
+offset_bottom = 592.0
+grow_horizontal = 2
+theme_override_constants/separation = 18
+
+[node name="EpicCard" type="PanelContainer" parent="Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"GoldPanel"
+
+[node name="V" type="VBoxContainer" parent="Cards/EpicCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="Cards/EpicCard/V"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+texture = ExtResource("7")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Cards/EpicCard/V"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_colors/font_color = Color(1.0, 0.835, 0.29, 1)
+theme_override_font_sizes/font_size = 25
+text = "Epic Games account"
+horizontal_alignment = 1
+
+[node name="Desc" type="Label" parent="Cards/EpicCard/V"]
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 16
+text = "Sign in with the browser. Your name, friends and progress follow you."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Feat0" type="HBoxContainer" parent="Cards/EpicCard/V"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Mark" type="TextureRect" parent="Cards/EpicCard/V/Feat0"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Cards/EpicCard/V/Feat0"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+theme_override_font_sizes/font_size = 17
+text = "Friends & invites"
+
+[node name="Feat1" type="HBoxContainer" parent="Cards/EpicCard/V"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Mark" type="TextureRect" parent="Cards/EpicCard/V/Feat1"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Cards/EpicCard/V/Feat1"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+theme_override_font_sizes/font_size = 17
+text = "Voice chat"
+
+[node name="Feat2" type="HBoxContainer" parent="Cards/EpicCard/V"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Mark" type="TextureRect" parent="Cards/EpicCard/V/Feat2"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Cards/EpicCard/V/Feat2"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+theme_override_font_sizes/font_size = 17
+text = "Online lobbies"
+
+[node name="Feat3" type="HBoxContainer" parent="Cards/EpicCard/V"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Mark" type="TextureRect" parent="Cards/EpicCard/V/Feat3"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Cards/EpicCard/V/Feat3"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+theme_override_font_sizes/font_size = 17
+text = "Progress synced"
+
+[node name="Spacer" type="Control" parent="Cards/EpicCard/V"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="EpicButton" type="Button" parent="Cards/EpicCard/V"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 20
+text = "SIGN IN WITH EPIC"
+
+[node name="GuestCard" type="PanelContainer" parent="Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PanelContainer"
+
+[node name="V" type="VBoxContainer" parent="Cards/GuestCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="Cards/GuestCard/V"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+texture = ExtResource("8")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Cards/GuestCard/V"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_colors/font_color = Color(0.498, 0.816, 1.0, 1)
+theme_override_font_sizes/font_size = 25
+text = "Play as guest"
+horizontal_alignment = 1
+
+[node name="Desc" type="Label" parent="Cards/GuestCard/V"]
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 16
+text = "One click, no account. Great for trying the game with friends."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Feat0" type="HBoxContainer" parent="Cards/GuestCard/V"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Mark" type="TextureRect" parent="Cards/GuestCard/V/Feat0"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Cards/GuestCard/V/Feat0"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 17
+text = "Friends & invites"
+
+[node name="Feat1" type="HBoxContainer" parent="Cards/GuestCard/V"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Mark" type="TextureRect" parent="Cards/GuestCard/V/Feat1"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Cards/GuestCard/V/Feat1"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+theme_override_font_sizes/font_size = 17
+text = "Voice chat"
+
+[node name="Feat2" type="HBoxContainer" parent="Cards/GuestCard/V"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Mark" type="TextureRect" parent="Cards/GuestCard/V/Feat2"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Cards/GuestCard/V/Feat2"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+theme_override_font_sizes/font_size = 17
+text = "Online lobbies"
+
+[node name="Feat3" type="HBoxContainer" parent="Cards/GuestCard/V"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Mark" type="TextureRect" parent="Cards/GuestCard/V/Feat3"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Cards/GuestCard/V/Feat3"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 17
+text = "Progress synced"
+
+[node name="Spacer" type="Control" parent="Cards/GuestCard/V"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="GuestButton" type="Button" parent="Cards/GuestCard/V"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+theme_override_font_sizes/font_size = 20
+text = "PLAY AS GUEST"
+
+[node name="OfflineCard" type="PanelContainer" parent="Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PanelContainer"
+
+[node name="V" type="VBoxContainer" parent="Cards/OfflineCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="Cards/OfflineCard/V"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+texture = ExtResource("9")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Cards/OfflineCard/V"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_colors/font_color = Color(0.722, 0.69, 0.941, 1)
+theme_override_font_sizes/font_size = 25
+text = "Offline"
+horizontal_alignment = 1
+
+[node name="Desc" type="Label" parent="Cards/OfflineCard/V"]
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 16
+text = "No internet needed. Explore the town on your own."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Feat0" type="HBoxContainer" parent="Cards/OfflineCard/V"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Mark" type="TextureRect" parent="Cards/OfflineCard/V/Feat0"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Cards/OfflineCard/V/Feat0"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 17
+text = "Friends & invites"
+
+[node name="Feat1" type="HBoxContainer" parent="Cards/OfflineCard/V"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Mark" type="TextureRect" parent="Cards/OfflineCard/V/Feat1"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Cards/OfflineCard/V/Feat1"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 17
+text = "Voice chat"
+
+[node name="Feat2" type="HBoxContainer" parent="Cards/OfflineCard/V"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Mark" type="TextureRect" parent="Cards/OfflineCard/V/Feat2"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Cards/OfflineCard/V/Feat2"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 17
+text = "Online lobbies"
+
+[node name="Feat3" type="HBoxContainer" parent="Cards/OfflineCard/V"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Mark" type="TextureRect" parent="Cards/OfflineCard/V/Feat3"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Cards/OfflineCard/V/Feat3"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 17
+text = "Progress synced"
+
+[node name="Spacer" type="Control" parent="Cards/OfflineCard/V"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="OfflineButton" type="Button" parent="Cards/OfflineCard/V"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 20
+text = "PLAY OFFLINE"
+
+[node name="Busy" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -120.0
+offset_right = 300.0
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"GoldPanel"
+
+[node name="V" type="VBoxContainer" parent="Busy"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Spinner" type="TextureRect" parent="Busy/V"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+pivot_offset = Vector2(300, 37)
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BusyLabel" type="Label" parent="Busy/V"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Signing in..."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BusyHint" type="Label" parent="Busy/V"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CancelButton" type="Button" parent="Busy/V"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+theme_override_font_sizes/font_size = 20
+text = "Cancel"
+
+[node name="ErrorPill" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -420.0
+offset_top = -118.0
+offset_right = 420.0
+offset_bottom = -58.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"ToastPanel"
+
+[node name="Error" type="Label" parent="ErrorPill"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.65, 0.6, 1)
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Footer" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -46.0
+offset_right = 300.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+alignment = 1
+theme_override_constants/separation = 14
+
+[node name="Remember" type="CheckButton" parent="Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+text = "Remember my choice"

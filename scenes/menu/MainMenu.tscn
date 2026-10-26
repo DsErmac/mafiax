@@ -1,0 +1,242 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/MenuBackdrop.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/logo.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_play.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_info.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_gear.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_exit.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/ui/avatar_0.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_bell.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_people.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_trophy.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_shield.png" id="12"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Backdrop" parent="." instance=ExtResource("2")]
+layout_mode = 1
+
+[node name="Ground" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -64.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.07, 0.04, 0.2, 1)
+
+[node name="Stage" type="Node2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(740, 590)
+
+[node name="Logo" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 50.0
+offset_top = 36.0
+offset_right = 610.0
+offset_bottom = 228.0
+pivot_offset = Vector2(280, 96)
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Buttons" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 90.0
+offset_top = 240.0
+offset_right = 490.0
+offset_bottom = 650.0
+theme_override_constants/separation = 14
+
+[node name="PlayButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_constants/icon_max_width = 40
+theme_override_font_sizes/font_size = 36
+text = "PLAY"
+icon = ExtResource("4")
+expand_icon = true
+
+[node name="SocialRow" type="HBoxContainer" parent="Buttons"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="FriendsButton" type="Button" parent="Buttons/SocialRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SecondaryButton"
+theme_override_constants/icon_max_width = 30
+theme_override_font_sizes/font_size = 22
+text = "Friends"
+icon = ExtResource("10")
+expand_icon = true
+
+[node name="AchievementsButton" type="Button" parent="Buttons/SocialRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SuccessButton"
+theme_override_constants/icon_max_width = 30
+theme_override_font_sizes/font_size = 22
+text = "Trophies"
+icon = ExtResource("11")
+expand_icon = true
+
+[node name="MoreRow" type="HBoxContainer" parent="Buttons"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="HowButton" type="Button" parent="Buttons/MoreRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/icon_max_width = 28
+theme_override_font_sizes/font_size = 20
+text = "How to play"
+icon = ExtResource("5")
+expand_icon = true
+
+[node name="SettingsButton" type="Button" parent="Buttons/MoreRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/icon_max_width = 28
+theme_override_font_sizes/font_size = 20
+text = "Settings"
+icon = ExtResource("6")
+expand_icon = true
+
+[node name="QuitButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+theme_override_constants/icon_max_width = 26
+theme_override_font_sizes/font_size = 19
+text = "Quit"
+icon = ExtResource("7")
+expand_icon = true
+
+[node name="Profile" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -420.0
+offset_top = 18.0
+offset_right = -18.0
+offset_bottom = 100.0
+grow_horizontal = 0
+theme_type_variation = &"PillPanel"
+
+[node name="HBox" type="HBoxContainer" parent="Profile"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Avatar" type="TextureRect" parent="Profile/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(58, 58)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("8")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="VBox" type="VBoxContainer" parent="Profile/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="MethodLabel" type="Label" parent="Profile/HBox/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+theme_override_colors/font_color = Color(1, 0.84, 0.3, 1)
+text = "GUEST"
+
+[node name="NameEdit" type="LineEdit" parent="Profile/HBox/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+placeholder_text = "Nickname"
+max_length = 14
+
+[node name="SignOutButton" type="Button" parent="Profile/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(58, 58)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"IconButton"
+tooltip_text = "Sign out / switch account"
+theme_override_constants/icon_max_width = 30
+icon = ExtResource("7")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Notice" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 22.0
+offset_right = 260.0
+offset_bottom = 82.0
+grow_horizontal = 2
+theme_type_variation = &"ToastPanel"
+
+[node name="HBox" type="HBoxContainer" parent="Notice"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Notice/HBox"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+texture = ExtResource("9")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NoticeLabel" type="Label" parent="Notice/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "..."
+autowrap_mode = 3
+
+[node name="Version" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = -44.0
+offset_right = 260.0
+offset_bottom = -12.0
+grow_vertical = 0
+theme_type_variation = &"MutedLabel"
+text = "MafiaX  v1.1"

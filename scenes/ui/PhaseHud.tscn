@@ -1,0 +1,310 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/phase_hud.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_sun.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/portrait_citizen.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_clock.png" id="4"]
+[ext_resource type="Script" path="res://scripts/ui/minimap.gd" id="5"]
+
+[sub_resource type="LabelSettings" id="banner"]
+font_size = 76
+outline_size = 14
+outline_color = Color(0.1, 0.06, 0.2, 1)
+shadow_size = 0
+
+[node name="PhaseHud" type="CanvasLayer"]
+script = ExtResource("1")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopCenter" type="VBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -230.0
+offset_top = 12.0
+offset_right = 230.0
+offset_bottom = 110.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="PhasePill" type="PanelContainer" parent="Root/TopCenter"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"PillPanel"
+
+[node name="HBox" type="HBoxContainer" parent="Root/TopCenter/PhasePill"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PhaseIcon" type="TextureRect" parent="Root/TopCenter/PhasePill/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="VBox" type="VBoxContainer" parent="Root/TopCenter/PhasePill/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = -2
+
+[node name="PhaseName" type="Label" parent="Root/TopCenter/PhasePill/HBox/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Day"
+
+[node name="PhaseSub" type="Label" parent="Root/TopCenter/PhasePill/HBox/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "Talk, visit houses"
+
+[node name="TimerLabel" type="Label" parent="Root/TopCenter/PhasePill/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(1, 0.83, 0.3, 1)
+theme_override_font_sizes/font_size = 40
+theme_override_constants/outline_size = 8
+text = "2:00"
+horizontal_alignment = 2
+
+[node name="TimerBar" type="ProgressBar" parent="Root/TopCenter"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+theme_type_variation = &"TimerBar"
+max_value = 120.0
+value = 90.0
+show_percentage = false
+
+[node name="RoleCard" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+offset_left = 14.0
+offset_top = 12.0
+offset_right = 330.0
+offset_bottom = 122.0
+mouse_filter = 2
+theme_type_variation = &"GoldPanel"
+
+[node name="HBox" type="HBoxContainer" parent="Root/RoleCard"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/RoleCard/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 84)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="VBox" type="VBoxContainer" parent="Root/RoleCard/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = -2
+
+[node name="Caption" type="Label" parent="Root/RoleCard/HBox/VBox"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "YOUR ROLE"
+
+[node name="RoleName" type="Label" parent="Root/RoleCard/HBox/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Citizen"
+
+[node name="RoleGoal" type="Label" parent="Root/RoleCard/HBox/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+theme_override_font_sizes/font_size = 15
+text = "Find the Mafia."
+autowrap_mode = 3
+
+[node name="ClockChip" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -270.0
+offset_top = 12.0
+offset_right = -14.0
+offset_bottom = 70.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"PillPanel"
+
+[node name="HBox" type="HBoxContainer" parent="Root/ClockChip"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ClockIcon" type="TextureRect" parent="Root/ClockChip/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ClockLabel" type="Label" parent="Root/ClockChip/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 24
+text = "--:--"
+
+[node name="DayChip" type="Label" parent="Root/ClockChip/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 18
+text = "LOBBY"
+
+[node name="MapPanel" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -270.0
+offset_top = 80.0
+offset_right = -14.0
+offset_bottom = 232.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"DarkPanel"
+
+[node name="Minimap" type="Control" parent="Root/MapPanel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(228, 124)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("5")
+
+[node name="VoiceChip" type="Button" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -270.0
+offset_top = 240.0
+offset_right = -14.0
+offset_bottom = 292.0
+grow_horizontal = 0
+focus_mode = 0
+theme_type_variation = &"IconButton"
+theme_override_constants/icon_max_width = 28
+theme_override_font_sizes/font_size = 18
+text = "Voice"
+alignment = 0
+expand_icon = true
+
+[node name="Toasts" type="VBoxContainer" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+offset_left = 14.0
+offset_top = 134.0
+offset_right = 420.0
+offset_bottom = 400.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Banner" type="Label" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -190.0
+offset_bottom = -90.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.35, 1)
+label_settings = SubResource("banner")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StartPanel" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -250.0
+offset_top = -220.0
+offset_right = 250.0
+offset_bottom = -110.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"GoldPanel"
+
+[node name="VBox" type="VBoxContainer" parent="Root/StartPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="StartInfo" type="Label" parent="Root/StartPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Players: 1"
+horizontal_alignment = 1
+
+[node name="StartButton" type="Button" parent="Root/StartPanel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+theme_type_variation = &"SuccessButton"
+theme_override_font_sizes/font_size = 32
+text = "START MATCH"
+
+[node name="WaitPill" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -250.0
+offset_top = -170.0
+offset_right = 250.0
+offset_bottom = -110.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"PillPanel"
+
+[node name="Label" type="Label" parent="Root/WaitPill"]
+layout_mode = 2
+text = "Waiting for the host to start the match..."
+horizontal_alignment = 1

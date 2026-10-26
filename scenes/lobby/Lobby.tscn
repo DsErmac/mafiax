@@ -1,0 +1,375 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/lobby.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/MenuBackdrop.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_exit.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/avatar_0.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_people.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_copy.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_play.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_info.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_home.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_search.png" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PlayerChip.tscn" id="11"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_volume.png" id="12"]
+
+[node name="Lobby" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+chip_scene = ExtResource("11")
+
+[node name="Backdrop" parent="." instance=ExtResource("2")]
+layout_mode = 1
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.02, 0.15, 0.55)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 22
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Top" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="Margin/VBox/Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 56)
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+theme_override_constants/icon_max_width = 28
+theme_override_font_sizes/font_size = 22
+text = "Back"
+icon = ExtResource("3")
+expand_icon = true
+
+[node name="Title" type="Label" parent="Margin/VBox/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HeaderLabel"
+text = "PLAY"
+horizontal_alignment = 1
+
+[node name="FriendsButton" type="Button" parent="Margin/VBox/Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 56)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+theme_override_font_sizes/font_size = 22
+text = "Friends"
+
+[node name="Profile" type="PanelContainer" parent="Margin/VBox/Top"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_type_variation = &"PillPanel"
+
+[node name="HBox" type="HBoxContainer" parent="Margin/VBox/Top/Profile"]
+layout_mode = 2
+
+[node name="Avatar" type="TextureRect" parent="Margin/VBox/Top/Profile/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(38, 38)
+layout_mode = 2
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MyName" type="Label" parent="Margin/VBox/Top/Profile/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Player"
+
+[node name="Main" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 22
+
+[node name="RoomCard" type="PanelContainer" parent="Margin/VBox/Main"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBox" type="VBoxContainer" parent="Margin/VBox/Main/RoomCard"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Margin/VBox/Main/RoomCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="Margin/VBox/Main/RoomCard/VBox/Header"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Margin/VBox/Main/RoomCard/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+text = "Room"
+
+[node name="CountLabel" type="Label" parent="Margin/VBox/Main/RoomCard/VBox/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+text = "0 / 10"
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/VBox/Main/RoomCard/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Roster" type="VBoxContainer" parent="Margin/VBox/Main/RoomCard/VBox/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="RoomHint" type="Label" parent="Margin/VBox/Main/RoomCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Host a game or join a friend to fill the room."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="VoiceRow" type="HBoxContainer" parent="Margin/VBox/Main/RoomCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="VoiceIcon" type="TextureRect" parent="Margin/VBox/Main/RoomCard/VBox/VoiceRow"]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("12")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="VoiceLabel" type="Label" parent="Margin/VBox/Main/RoomCard/VBox/VoiceRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 17
+text = "Voice: starts when you host or join"
+clip_text = true
+
+[node name="MicButton" type="Button" parent="Margin/VBox/Main/RoomCard/VBox/VoiceRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"IconButton"
+theme_override_font_sizes/font_size = 18
+text = "Mic ON"
+
+[node name="StartButton" type="Button" parent="Margin/VBox/Main/RoomCard/VBox"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+theme_type_variation = &"SuccessButton"
+theme_override_constants/icon_max_width = 36
+theme_override_font_sizes/font_size = 32
+text = "ENTER TOWN"
+icon = ExtResource("7")
+expand_icon = true
+
+[node name="Tabs" type="TabContainer" parent="Margin/VBox/Main"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.15
+current_tab = 0
+
+[node name="Friends" type="VBoxContainer" parent="Margin/VBox/Main/Tabs"]
+layout_mode = 2
+theme_override_constants/separation = 10
+metadata/_tab_index = 0
+
+[node name="HostTitle" type="Label" parent="Margin/VBox/Main/Tabs/Friends"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Host a game"
+
+[node name="HostInfo" type="Label" parent="Margin/VBox/Main/Tabs/Friends"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Friends type this address to join you (same network, VPN or forwarded port 7777):"
+autowrap_mode = 3
+
+[node name="AddrRow" type="HBoxContainer" parent="Margin/VBox/Main/Tabs/Friends"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MyAddress" type="LineEdit" parent="Margin/VBox/Main/Tabs/Friends/AddrRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+editable = false
+
+[node name="CopyButton" type="Button" parent="Margin/VBox/Main/Tabs/Friends/AddrRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_type_variation = &"IconButton"
+tooltip_text = "Copy address"
+theme_override_constants/icon_max_width = 30
+icon = ExtResource("6")
+icon_alignment = 1
+expand_icon = true
+
+[node name="HostButton" type="Button" parent="Margin/VBox/Main/Tabs/Friends"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_constants/icon_max_width = 34
+text = "HOST GAME"
+icon = ExtResource("9")
+expand_icon = true
+
+[node name="Sep" type="HSeparator" parent="Margin/VBox/Main/Tabs/Friends"]
+layout_mode = 2
+
+[node name="JoinTitle" type="Label" parent="Margin/VBox/Main/Tabs/Friends"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Join a game"
+
+[node name="AddressEdit" type="LineEdit" parent="Margin/VBox/Main/Tabs/Friends"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "127.0.0.1"
+placeholder_text = "Host address, e.g. 192.168.1.20"
+
+[node name="JoinButton" type="Button" parent="Margin/VBox/Main/Tabs/Friends"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+theme_override_constants/icon_max_width = 30
+text = "JOIN"
+icon = ExtResource("5")
+expand_icon = true
+
+[node name="OfflineButton" type="Button" parent="Margin/VBox/Main/Tabs/Friends"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 19
+text = "Practice alone (explore the town)"
+
+[node name="Online" type="VBoxContainer" parent="Margin/VBox/Main/Tabs"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+metadata/_tab_index = 1
+
+[node name="OnlineInfo" type="Label" parent="Margin/VBox/Main/Tabs/Online"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Public games from players online right now. Needs an online account (Guest or Epic)."
+autowrap_mode = 3
+
+[node name="EosConnectButton" type="Button" parent="Margin/VBox/Main/Tabs/Online"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "Connect to Epic"
+
+[node name="AdvertiseEdit" type="LineEdit" parent="Margin/VBox/Main/Tabs/Online"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+placeholder_text = "Address players should connect to"
+
+[node name="EosCreateButton" type="Button" parent="Margin/VBox/Main/Tabs/Online"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+disabled = true
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 22
+text = "Host online lobby"
+
+[node name="EosRefreshButton" type="Button" parent="Margin/VBox/Main/Tabs/Online"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+disabled = true
+theme_override_font_sizes/font_size = 20
+text = "Refresh lobbies"
+
+[node name="LobbyList" type="ItemList" parent="Margin/VBox/Main/Tabs/Online"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="EosJoinButton" type="Button" parent="Margin/VBox/Main/Tabs/Online"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+disabled = true
+theme_type_variation = &"SuccessButton"
+theme_override_font_sizes/font_size = 22
+text = "Join selected"
+
+[node name="MembersLabel" type="Label" parent="Margin/VBox/Main/Tabs/Online"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
+
+[node name="StatusPill" type="PanelContainer" parent="Margin/VBox"]
+layout_mode = 2
+theme_type_variation = &"PillPanel"
+
+[node name="HBox" type="HBoxContainer" parent="Margin/VBox/StatusPill"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Margin/VBox/StatusPill/HBox"]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("8")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StatusLabel" type="Label" parent="Margin/VBox/StatusPill/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+text = "Welcome! Host a game or join a friend."
+autowrap_mode = 3

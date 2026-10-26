@@ -1,0 +1,70 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/mafia_chat_panel.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_mask.png" id="2"]
+
+[node name="MafiaChatPanel" type="CanvasLayer"]
+visible = false
+script = ExtResource("1")
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -360.0
+offset_right = 404.0
+offset_bottom = -14.0
+grow_vertical = 0
+theme_type_variation = &"GoldPanel"
+
+[node name="VBox" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="Panel/VBox/Title"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+texture = ExtResource("2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Panel/VBox/Title"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_colors/font_color = Color(1, 0.42, 0.48, 1)
+theme_override_font_sizes/font_size = 24
+text = "Secret hideout"
+
+[node name="TargetRow" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+
+[node name="Option" type="OptionButton" parent="Panel/VBox/TargetRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SetButton" type="Button" parent="Panel/VBox/TargetRow"]
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+theme_override_font_sizes/font_size = 19
+text = "Set target"
+
+[node name="TargetLabel" type="Label" parent="Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+theme_override_font_sizes/font_size = 20
+text = "Team target: none"
+
+[node name="Log" type="RichTextLabel" parent="Panel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+scroll_following = true
+
+[node name="Input" type="LineEdit" parent="Panel/VBox"]
+layout_mode = 2
+placeholder_text = "Whisper to your partners..."

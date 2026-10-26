@@ -1,0 +1,1561 @@
+[gd_scene load_steps=120 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/town.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/environment/House.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/environment/Fountain.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/InteractionPrompt.tscn" id="5"]
+[ext_resource type="Script" path="res://scripts/game/match_controller.gd" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PhaseHud.tscn" id="7"]
+[ext_resource type="Script" path="res://scripts/game/role_director.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/game/presence_manager.gd" id="10"]
+[ext_resource type="Script" path="res://scripts/game/mafia_chat.gd" id="11"]
+[ext_resource type="Script" path="res://scripts/game/life_tracker.gd" id="14"]
+[ext_resource type="Script" path="res://scripts/game/position_relay.gd" id="15"]
+[ext_resource type="Script" path="res://scripts/game/mafia_ops.gd" id="16"]
+[ext_resource type="Script" path="res://scripts/game/detective_ops.gd" id="17"]
+[ext_resource type="Script" path="res://scripts/game/day_ops.gd" id="19"]
+[ext_resource type="Script" path="res://scripts/game/win_judge.gd" id="28"]
+[ext_resource type="PackedScene" path="res://scenes/ui/GameOverPanel.tscn" id="29"]
+[ext_resource type="Script" path="res://scripts/game/last_words.gd" id="24"]
+[ext_resource type="Script" path="res://scripts/game/morning_report.gd" id="25"]
+[ext_resource type="PackedScene" path="res://scenes/ui/LastSentencePanel.tscn" id="26"]
+[ext_resource type="PackedScene" path="res://scenes/ui/MorningReportPanel.tscn" id="27"]
+[ext_resource type="Script" path="res://scripts/game/public_chat.gd" id="20"]
+[ext_resource type="PackedScene" path="res://scenes/environment/Gallows.tscn" id="21"]
+[ext_resource type="PackedScene" path="res://scenes/ui/VotingPanel.tscn" id="22"]
+[ext_resource type="PackedScene" path="res://scenes/ui/DayChatPanel.tscn" id="23"]
+[ext_resource type="PackedScene" path="res://scenes/ui/DetectivePanel.tscn" id="18"]
+[ext_resource type="PackedScene" path="res://scenes/environment/Hideout.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/ui/MafiaChatPanel.tscn" id="13"]
+[ext_resource type="Script" path="res://scripts/core/day_night.gd" id="dn"]
+[ext_resource type="PackedScene" path="res://scenes/environment/Prop.tscn" id="prop"]
+[ext_resource type="PackedScene" path="res://scenes/environment/Lamp.tscn" id="lamp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/grass.png" id="grass"]
+[ext_resource type="Texture2D" path="res://assets/sprites/road_h.png" id="road_h"]
+[ext_resource type="Texture2D" path="res://assets/sprites/road_v.png" id="road_v"]
+[ext_resource type="Texture2D" path="res://assets/sprites/plaza.png" id="plaza"]
+[ext_resource type="PackedScene" path="res://scenes/ui/KeyHint.tscn" id="keyhint"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tree_0.png" id="t_tree_0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tree_1.png" id="t_tree_1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bush.png" id="t_bush"]
+[ext_resource type="Texture2D" path="res://assets/sprites/flowers.png" id="t_flowers"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bench.png" id="t_bench"]
+[ext_resource type="Texture2D" path="res://assets/sprites/barrel.png" id="t_barrel"]
+[ext_resource type="Texture2D" path="res://assets/sprites/rock.png" id="t_rock"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PauseMenu.tscn" id="pause"]
+[ext_resource type="Script" path="res://scripts/game/achievement_hooks.gd" id="hooks"]
+[ext_resource type="Script" path="res://scripts/game/voice_policy.gd" id="vpol"]
+[ext_resource type="Resource" path="res://resources/settings/default_match_settings.tres" id="8"]
+
+[sub_resource type="RectangleShape2D" id="b0"]
+size = Vector2(1800, 20)
+
+[sub_resource type="RectangleShape2D" id="b1"]
+size = Vector2(1800, 20)
+
+[sub_resource type="RectangleShape2D" id="b2"]
+size = Vector2(20, 1220)
+
+[sub_resource type="RectangleShape2D" id="b3"]
+size = Vector2(20, 1220)
+
+
+[node name="Town" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1")
+
+[node name="DayNight" type="CanvasModulate" parent="." node_paths=PackedStringArray("match_controller")]
+script = ExtResource("dn")
+match_controller = NodePath("../MatchController")
+
+[node name="Backdrop" type="Node2D" parent="."]
+
+[node name="Ground" type="Sprite2D" parent="Backdrop"]
+z_index = -30
+position = Vector2(0, 0)
+texture_repeat = 2
+texture = ExtResource("grass")
+region_enabled = true
+region_rect = Rect2(0, 0, 2200, 1500)
+
+
+[node name="StreetNorthSouth" type="Sprite2D" parent="Backdrop"]
+z_index = -28
+position = Vector2(0, 0)
+texture_repeat = 2
+texture = ExtResource("road_v")
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 1200)
+
+
+[node name="StreetEastWest" type="Sprite2D" parent="Backdrop"]
+z_index = -28
+position = Vector2(0, 0)
+texture_repeat = 2
+texture = ExtResource("road_h")
+region_enabled = true
+region_rect = Rect2(0, 0, 1800, 64)
+
+
+[node name="StreetSouth" type="Sprite2D" parent="Backdrop"]
+z_index = -28
+position = Vector2(0, 330)
+texture_repeat = 2
+texture = ExtResource("road_h")
+region_enabled = true
+region_rect = Rect2(0, 0, 1760, 64)
+
+
+[node name="Plaza" type="Sprite2D" parent="Backdrop"]
+z_index = -26
+position = Vector2(0, 0)
+texture = ExtResource("plaza")
+scale = Vector2(1.4, 1.4)
+
+
+[node name="Path0" type="Sprite2D" parent="Backdrop"]
+z_index = -27
+position = Vector2(-330, -96)
+texture_repeat = 2
+texture = ExtResource("road_v")
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 128)
+scale = Vector2(0.55, 1.0)
+
+
+[node name="Path1" type="Sprite2D" parent="Backdrop"]
+z_index = -27
+position = Vector2(0, -96)
+texture_repeat = 2
+texture = ExtResource("road_v")
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 128)
+scale = Vector2(0.55, 1.0)
+
+
+[node name="Path2" type="Sprite2D" parent="Backdrop"]
+z_index = -27
+position = Vector2(330, -96)
+texture_repeat = 2
+texture = ExtResource("road_v")
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 128)
+scale = Vector2(0.55, 1.0)
+
+
+[node name="Path6" type="Sprite2D" parent="Backdrop"]
+z_index = -27
+position = Vector2(-660, -96)
+texture_repeat = 2
+texture = ExtResource("road_v")
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 128)
+scale = Vector2(0.55, 1.0)
+
+
+[node name="Path7" type="Sprite2D" parent="Backdrop"]
+z_index = -27
+position = Vector2(660, -96)
+texture_repeat = 2
+texture = ExtResource("road_v")
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 128)
+scale = Vector2(0.55, 1.0)
+
+
+[node name="Fountain" parent="." instance=ExtResource("4")]
+
+[node name="Bounds" type="StaticBody2D" parent="."]
+
+[node name="Top" type="CollisionShape2D" parent="Bounds"]
+position = Vector2(0, -610)
+shape = SubResource("b0")
+
+[node name="Bottom" type="CollisionShape2D" parent="Bounds"]
+position = Vector2(0, 610)
+shape = SubResource("b1")
+
+[node name="Left" type="CollisionShape2D" parent="Bounds"]
+position = Vector2(-910, 0)
+shape = SubResource("b2")
+
+[node name="Right" type="CollisionShape2D" parent="Bounds"]
+position = Vector2(910, 0)
+shape = SubResource("b3")
+
+[node name="HouseAlice" parent="." instance=ExtResource("3")]
+position = Vector2(-330, -220)
+variant = 0
+owner_name = ""
+
+[node name="HouseBram" parent="." instance=ExtResource("3")]
+position = Vector2(0, -220)
+variant = 1
+owner_name = ""
+
+[node name="HouseCora" parent="." instance=ExtResource("3")]
+position = Vector2(330, -220)
+variant = 2
+owner_name = ""
+
+[node name="HouseDmitri" parent="." instance=ExtResource("3")]
+position = Vector2(-330, 220)
+variant = 3
+owner_name = ""
+
+[node name="HouseElena" parent="." instance=ExtResource("3")]
+position = Vector2(0, 220)
+variant = 4
+owner_name = ""
+
+[node name="HouseFarid" parent="." instance=ExtResource("3")]
+position = Vector2(330, 220)
+variant = 5
+owner_name = ""
+
+[node name="HouseGita" parent="." instance=ExtResource("3")]
+position = Vector2(-660, -220)
+variant = 6
+owner_name = ""
+
+[node name="HouseHugo" parent="." instance=ExtResource("3")]
+position = Vector2(660, -220)
+variant = 7
+owner_name = ""
+
+[node name="HouseIris" parent="." instance=ExtResource("3")]
+position = Vector2(-660, 220)
+variant = 8
+owner_name = ""
+
+[node name="HouseJon" parent="." instance=ExtResource("3")]
+position = Vector2(660, 220)
+variant = 9
+owner_name = ""
+
+[node name="Hideout" parent="." instance=ExtResource("12")]
+position = Vector2(-720, 440)
+
+[node name="Gallows" parent="." instance=ExtResource("21")]
+position = Vector2(230, -92)
+
+[node name="Tree01" parent="." instance=ExtResource("prop")]
+position = Vector2(-872, -582)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree02" parent="." instance=ExtResource("prop")]
+position = Vector2(-888, 601)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree03" parent="." instance=ExtResource("prop")]
+position = Vector2(-800, -579)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+flip = true
+
+
+[node name="Tree04" parent="." instance=ExtResource("prop")]
+position = Vector2(-805, 604)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+flip = true
+
+
+[node name="Tree05" parent="." instance=ExtResource("prop")]
+position = Vector2(-714, -588)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree16" parent="." instance=ExtResource("prop")]
+position = Vector2(-725, 599)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+
+
+[node name="Tree07" parent="." instance=ExtResource("prop")]
+position = Vector2(-650, -578)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+flip = true
+
+
+[node name="Tree08" parent="." instance=ExtResource("prop")]
+position = Vector2(-649, 586)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+flip = true
+
+
+[node name="Tree19" parent="." instance=ExtResource("prop")]
+position = Vector2(-579, -595)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+flip = true
+
+
+[node name="Tree110" parent="." instance=ExtResource("prop")]
+position = Vector2(-572, 598)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+flip = true
+
+
+[node name="Tree011" parent="." instance=ExtResource("prop")]
+position = Vector2(-503, -580)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree012" parent="." instance=ExtResource("prop")]
+position = Vector2(-480, 592)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+flip = true
+
+
+[node name="Tree113" parent="." instance=ExtResource("prop")]
+position = Vector2(-398, -577)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+
+
+[node name="Tree014" parent="." instance=ExtResource("prop")]
+position = Vector2(-409, 601)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree015" parent="." instance=ExtResource("prop")]
+position = Vector2(-338, -591)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree016" parent="." instance=ExtResource("prop")]
+position = Vector2(-337, 600)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree017" parent="." instance=ExtResource("prop")]
+position = Vector2(-255, -583)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+flip = true
+
+
+[node name="Tree118" parent="." instance=ExtResource("prop")]
+position = Vector2(-265, 601)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+flip = true
+
+
+[node name="Tree019" parent="." instance=ExtResource("prop")]
+position = Vector2(-173, -579)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+flip = true
+
+
+[node name="Tree120" parent="." instance=ExtResource("prop")]
+position = Vector2(-175, 605)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+flip = true
+
+
+[node name="Tree121" parent="." instance=ExtResource("prop")]
+position = Vector2(-94, -584)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+
+
+[node name="Tree022" parent="." instance=ExtResource("prop")]
+position = Vector2(-90, 605)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree023" parent="." instance=ExtResource("prop")]
+position = Vector2(125, -593)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree024" parent="." instance=ExtResource("prop")]
+position = Vector2(133, 597)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+flip = true
+
+
+[node name="Tree025" parent="." instance=ExtResource("prop")]
+position = Vector2(214, -588)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+flip = true
+
+
+[node name="Tree126" parent="." instance=ExtResource("prop")]
+position = Vector2(221, 604)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+flip = true
+
+
+[node name="Tree027" parent="." instance=ExtResource("prop")]
+position = Vector2(292, -583)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree128" parent="." instance=ExtResource("prop")]
+position = Vector2(283, 591)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+
+
+[node name="Tree029" parent="." instance=ExtResource("prop")]
+position = Vector2(367, -580)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+flip = true
+
+
+[node name="Tree030" parent="." instance=ExtResource("prop")]
+position = Vector2(381, 594)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree031" parent="." instance=ExtResource("prop")]
+position = Vector2(439, -590)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+flip = true
+
+
+[node name="Tree132" parent="." instance=ExtResource("prop")]
+position = Vector2(452, 590)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+
+
+[node name="Tree133" parent="." instance=ExtResource("prop")]
+position = Vector2(525, -594)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+flip = true
+
+
+[node name="Tree134" parent="." instance=ExtResource("prop")]
+position = Vector2(526, 601)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+flip = true
+
+
+[node name="Tree035" parent="." instance=ExtResource("prop")]
+position = Vector2(614, -584)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree136" parent="." instance=ExtResource("prop")]
+position = Vector2(607, 599)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+flip = true
+
+
+[node name="Tree137" parent="." instance=ExtResource("prop")]
+position = Vector2(681, -586)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+flip = true
+
+
+[node name="Tree138" parent="." instance=ExtResource("prop")]
+position = Vector2(670, 586)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+flip = true
+
+
+[node name="Tree039" parent="." instance=ExtResource("prop")]
+position = Vector2(766, -595)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+flip = true
+
+
+[node name="Tree040" parent="." instance=ExtResource("prop")]
+position = Vector2(751, 604)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+flip = true
+
+
+[node name="Tree141" parent="." instance=ExtResource("prop")]
+position = Vector2(846, -591)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+flip = true
+
+
+[node name="Tree042" parent="." instance=ExtResource("prop")]
+position = Vector2(825, 591)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+flip = true
+
+
+[node name="Tree043" parent="." instance=ExtResource("prop")]
+position = Vector2(-894, -528)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree144" parent="." instance=ExtResource("prop")]
+position = Vector2(874, -521)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+
+
+[node name="Tree045" parent="." instance=ExtResource("prop")]
+position = Vector2(-883, -445)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree046" parent="." instance=ExtResource("prop")]
+position = Vector2(897, -440)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+flip = true
+
+
+[node name="Tree147" parent="." instance=ExtResource("prop")]
+position = Vector2(-874, -373)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+
+
+[node name="Tree048" parent="." instance=ExtResource("prop")]
+position = Vector2(893, -373)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree049" parent="." instance=ExtResource("prop")]
+position = Vector2(-884, -294)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+flip = true
+
+
+[node name="Tree150" parent="." instance=ExtResource("prop")]
+position = Vector2(897, -289)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+flip = true
+
+
+[node name="Tree151" parent="." instance=ExtResource("prop")]
+position = Vector2(-888, -217)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+flip = true
+
+
+[node name="Tree052" parent="." instance=ExtResource("prop")]
+position = Vector2(893, -209)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree153" parent="." instance=ExtResource("prop")]
+position = Vector2(-883, -122)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+flip = true
+
+
+[node name="Tree154" parent="." instance=ExtResource("prop")]
+position = Vector2(886, -121)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+
+
+[node name="Tree155" parent="." instance=ExtResource("prop")]
+position = Vector2(-889, 103)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+
+
+[node name="Tree056" parent="." instance=ExtResource("prop")]
+position = Vector2(887, 100)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+flip = true
+
+
+[node name="Tree157" parent="." instance=ExtResource("prop")]
+position = Vector2(-892, 183)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+flip = true
+
+
+[node name="Tree158" parent="." instance=ExtResource("prop")]
+position = Vector2(883, 175)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+
+
+[node name="Tree159" parent="." instance=ExtResource("prop")]
+position = Vector2(-878, 264)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+
+
+[node name="Tree160" parent="." instance=ExtResource("prop")]
+position = Vector2(891, 270)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+
+
+[node name="Tree061" parent="." instance=ExtResource("prop")]
+position = Vector2(-882, 340)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree062" parent="." instance=ExtResource("prop")]
+position = Vector2(870, 329)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree063" parent="." instance=ExtResource("prop")]
+position = Vector2(-890, 424)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree164" parent="." instance=ExtResource("prop")]
+position = Vector2(884, 413)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+flip = true
+
+
+[node name="Tree065" parent="." instance=ExtResource("prop")]
+position = Vector2(-891, 504)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree166" parent="." instance=ExtResource("prop")]
+position = Vector2(871, 499)
+texture = ExtResource("t_tree_1")
+base_y = 52.0
+blocks = true
+block_radius = 10.0
+flip = true
+
+
+[node name="Tree067" parent="." instance=ExtResource("prop")]
+position = Vector2(-880, -600)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+flip = true
+
+
+[node name="Tree068" parent="." instance=ExtResource("prop")]
+position = Vector2(880, -600)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree069" parent="." instance=ExtResource("prop")]
+position = Vector2(-880, 600)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+flip = true
+
+
+[node name="Tree070" parent="." instance=ExtResource("prop")]
+position = Vector2(880, 600)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+flip = true
+
+
+[node name="Tree071" parent="." instance=ExtResource("prop")]
+position = Vector2(-820, -540)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree072" parent="." instance=ExtResource("prop")]
+position = Vector2(820, -540)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree073" parent="." instance=ExtResource("prop")]
+position = Vector2(-820, 560)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Tree074" parent="." instance=ExtResource("prop")]
+position = Vector2(820, 560)
+texture = ExtResource("t_tree_0")
+base_y = 52.0
+blocks = true
+block_radius = 11.0
+
+
+[node name="Bush75" parent="." instance=ExtResource("prop")]
+position = Vector2(-844, -521)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Bush76" parent="." instance=ExtResource("prop")]
+position = Vector2(-829, 544)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Bush77" parent="." instance=ExtResource("prop")]
+position = Vector2(-716, -512)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Bush78" parent="." instance=ExtResource("prop")]
+position = Vector2(-740, 537)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Bush79" parent="." instance=ExtResource("prop")]
+position = Vector2(-601, -516)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Bush80" parent="." instance=ExtResource("prop")]
+position = Vector2(-615, 537)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Bush81" parent="." instance=ExtResource("prop")]
+position = Vector2(-481, -516)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Bush82" parent="." instance=ExtResource("prop")]
+position = Vector2(-471, 535)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Bush83" parent="." instance=ExtResource("prop")]
+position = Vector2(-370, -515)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Bush84" parent="." instance=ExtResource("prop")]
+position = Vector2(-359, 543)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Bush85" parent="." instance=ExtResource("prop")]
+position = Vector2(-248, -520)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Bush86" parent="." instance=ExtResource("prop")]
+position = Vector2(-259, 542)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Bush87" parent="." instance=ExtResource("prop")]
+position = Vector2(-131, -512)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Bush88" parent="." instance=ExtResource("prop")]
+position = Vector2(-102, 540)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Bush89" parent="." instance=ExtResource("prop")]
+position = Vector2(110, -516)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Bush90" parent="." instance=ExtResource("prop")]
+position = Vector2(127, 546)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Bush91" parent="." instance=ExtResource("prop")]
+position = Vector2(237, -523)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Bush92" parent="." instance=ExtResource("prop")]
+position = Vector2(259, 540)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Bush93" parent="." instance=ExtResource("prop")]
+position = Vector2(353, -527)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Bush94" parent="." instance=ExtResource("prop")]
+position = Vector2(380, 543)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Bush95" parent="." instance=ExtResource("prop")]
+position = Vector2(492, -527)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Bush96" parent="." instance=ExtResource("prop")]
+position = Vector2(488, 546)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Bush97" parent="." instance=ExtResource("prop")]
+position = Vector2(580, -524)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Bush98" parent="." instance=ExtResource("prop")]
+position = Vector2(599, 538)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Bush99" parent="." instance=ExtResource("prop")]
+position = Vector2(700, -517)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Bush100" parent="." instance=ExtResource("prop")]
+position = Vector2(736, 545)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Bush101" parent="." instance=ExtResource("prop")]
+position = Vector2(823, -519)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Bush102" parent="." instance=ExtResource("prop")]
+position = Vector2(845, 539)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Bush103" parent="." instance=ExtResource("prop")]
+position = Vector2(-396, -190)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Bush104" parent="." instance=ExtResource("prop")]
+position = Vector2(-264, -190)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Flowers105" parent="." instance=ExtResource("prop")]
+position = Vector2(-374, -154)
+texture = ExtResource("t_flowers")
+base_y = 8.0
+
+
+[node name="Flowers106" parent="." instance=ExtResource("prop")]
+position = Vector2(-286, -154)
+texture = ExtResource("t_flowers")
+base_y = 8.0
+
+
+[node name="Bush107" parent="." instance=ExtResource("prop")]
+position = Vector2(-66, -190)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Bush108" parent="." instance=ExtResource("prop")]
+position = Vector2(66, -190)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Flowers109" parent="." instance=ExtResource("prop")]
+position = Vector2(-44, -154)
+texture = ExtResource("t_flowers")
+base_y = 8.0
+flip = true
+
+
+[node name="Flowers110" parent="." instance=ExtResource("prop")]
+position = Vector2(44, -154)
+texture = ExtResource("t_flowers")
+base_y = 8.0
+
+
+[node name="Bush111" parent="." instance=ExtResource("prop")]
+position = Vector2(264, -190)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Bush112" parent="." instance=ExtResource("prop")]
+position = Vector2(396, -190)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Flowers113" parent="." instance=ExtResource("prop")]
+position = Vector2(286, -154)
+texture = ExtResource("t_flowers")
+base_y = 8.0
+flip = true
+
+
+[node name="Flowers114" parent="." instance=ExtResource("prop")]
+position = Vector2(374, -154)
+texture = ExtResource("t_flowers")
+base_y = 8.0
+flip = true
+
+
+[node name="Bush115" parent="." instance=ExtResource("prop")]
+position = Vector2(-396, 250)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Bush116" parent="." instance=ExtResource("prop")]
+position = Vector2(-264, 250)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Flowers117" parent="." instance=ExtResource("prop")]
+position = Vector2(-374, 286)
+texture = ExtResource("t_flowers")
+base_y = 8.0
+
+
+[node name="Flowers118" parent="." instance=ExtResource("prop")]
+position = Vector2(-286, 286)
+texture = ExtResource("t_flowers")
+base_y = 8.0
+flip = true
+
+
+[node name="Bush119" parent="." instance=ExtResource("prop")]
+position = Vector2(-66, 250)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Bush120" parent="." instance=ExtResource("prop")]
+position = Vector2(66, 250)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Flowers121" parent="." instance=ExtResource("prop")]
+position = Vector2(-44, 286)
+texture = ExtResource("t_flowers")
+base_y = 8.0
+flip = true
+
+
+[node name="Flowers122" parent="." instance=ExtResource("prop")]
+position = Vector2(44, 286)
+texture = ExtResource("t_flowers")
+base_y = 8.0
+flip = true
+
+
+[node name="Bush123" parent="." instance=ExtResource("prop")]
+position = Vector2(264, 250)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Bush124" parent="." instance=ExtResource("prop")]
+position = Vector2(396, 250)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Flowers125" parent="." instance=ExtResource("prop")]
+position = Vector2(286, 286)
+texture = ExtResource("t_flowers")
+base_y = 8.0
+
+
+[node name="Flowers126" parent="." instance=ExtResource("prop")]
+position = Vector2(374, 286)
+texture = ExtResource("t_flowers")
+base_y = 8.0
+flip = true
+
+
+[node name="Bush127" parent="." instance=ExtResource("prop")]
+position = Vector2(-726, -190)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Bush128" parent="." instance=ExtResource("prop")]
+position = Vector2(-594, -190)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Flowers129" parent="." instance=ExtResource("prop")]
+position = Vector2(-704, -154)
+texture = ExtResource("t_flowers")
+base_y = 8.0
+
+
+[node name="Flowers130" parent="." instance=ExtResource("prop")]
+position = Vector2(-616, -154)
+texture = ExtResource("t_flowers")
+base_y = 8.0
+flip = true
+
+
+[node name="Bush131" parent="." instance=ExtResource("prop")]
+position = Vector2(594, -190)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Bush132" parent="." instance=ExtResource("prop")]
+position = Vector2(726, -190)
+texture = ExtResource("t_bush")
+base_y = 14.0
+flip = true
+
+
+[node name="Flowers133" parent="." instance=ExtResource("prop")]
+position = Vector2(616, -154)
+texture = ExtResource("t_flowers")
+base_y = 8.0
+flip = true
+
+
+[node name="Flowers134" parent="." instance=ExtResource("prop")]
+position = Vector2(704, -154)
+texture = ExtResource("t_flowers")
+base_y = 8.0
+flip = true
+
+
+[node name="Bush135" parent="." instance=ExtResource("prop")]
+position = Vector2(-726, 250)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Bush136" parent="." instance=ExtResource("prop")]
+position = Vector2(-594, 250)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Flowers137" parent="." instance=ExtResource("prop")]
+position = Vector2(-704, 286)
+texture = ExtResource("t_flowers")
+base_y = 8.0
+flip = true
+
+
+[node name="Flowers138" parent="." instance=ExtResource("prop")]
+position = Vector2(-616, 286)
+texture = ExtResource("t_flowers")
+base_y = 8.0
+flip = true
+
+
+[node name="Bush139" parent="." instance=ExtResource("prop")]
+position = Vector2(594, 250)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Bush140" parent="." instance=ExtResource("prop")]
+position = Vector2(726, 250)
+texture = ExtResource("t_bush")
+base_y = 14.0
+
+
+[node name="Flowers141" parent="." instance=ExtResource("prop")]
+position = Vector2(616, 286)
+texture = ExtResource("t_flowers")
+base_y = 8.0
+flip = true
+
+
+[node name="Flowers142" parent="." instance=ExtResource("prop")]
+position = Vector2(704, 286)
+texture = ExtResource("t_flowers")
+base_y = 8.0
+
+
+[node name="Bench143" parent="." instance=ExtResource("prop")]
+position = Vector2(83, 77)
+texture = ExtResource("t_bench")
+base_y = 8.0
+blocks = true
+block_radius = 16.0
+
+
+[node name="Bench144" parent="." instance=ExtResource("prop")]
+position = Vector2(-83, 77)
+texture = ExtResource("t_bench")
+base_y = 8.0
+blocks = true
+block_radius = 16.0
+
+
+[node name="Bench145" parent="." instance=ExtResource("prop")]
+position = Vector2(-83, -65)
+texture = ExtResource("t_bench")
+base_y = 8.0
+blocks = true
+block_radius = 16.0
+flip = true
+
+
+[node name="Bench146" parent="." instance=ExtResource("prop")]
+position = Vector2(83, -65)
+texture = ExtResource("t_bench")
+base_y = 8.0
+blocks = true
+block_radius = 16.0
+
+
+[node name="Lamp300_46" parent="." instance=ExtResource("lamp")]
+position = Vector2(-300, -46)
+
+[node name="Lamp300_46" parent="." instance=ExtResource("lamp")]
+position = Vector2(300, 46)
+
+[node name="Lamp560_46" parent="." instance=ExtResource("lamp")]
+position = Vector2(-560, 46)
+
+[node name="Lamp560_46" parent="." instance=ExtResource("lamp")]
+position = Vector2(560, -46)
+
+[node name="Lamp46_300" parent="." instance=ExtResource("lamp")]
+position = Vector2(-46, -300)
+
+[node name="Lamp46_300" parent="." instance=ExtResource("lamp")]
+position = Vector2(46, 300)
+
+[node name="Lamp150_150" parent="." instance=ExtResource("lamp")]
+position = Vector2(-150, 150)
+
+[node name="Lamp150_150" parent="." instance=ExtResource("lamp")]
+position = Vector2(150, -150)
+
+[node name="Lamp420_380" parent="." instance=ExtResource("lamp")]
+position = Vector2(-420, 380)
+
+[node name="Lamp420_380" parent="." instance=ExtResource("lamp")]
+position = Vector2(420, 380)
+
+[node name="Lamp250_300" parent="." instance=ExtResource("lamp")]
+position = Vector2(-250, 300)
+
+[node name="Lamp250_300" parent="." instance=ExtResource("lamp")]
+position = Vector2(250, -300)
+
+[node name="Barrel147" parent="." instance=ExtResource("prop")]
+position = Vector2(-800, 470)
+texture = ExtResource("t_barrel")
+base_y = 18.0
+blocks = true
+block_radius = 12.0
+flip = true
+
+
+[node name="Barrel148" parent="." instance=ExtResource("prop")]
+position = Vector2(-650, 480)
+texture = ExtResource("t_barrel")
+base_y = 18.0
+blocks = true
+block_radius = 12.0
+
+
+[node name="Rock149" parent="." instance=ExtResource("prop")]
+position = Vector2(-770, 400)
+texture = ExtResource("t_rock")
+base_y = 6.0
+blocks = true
+block_radius = 14.0
+flip = true
+
+
+[node name="Rock150" parent="." instance=ExtResource("prop")]
+position = Vector2(780, 300)
+texture = ExtResource("t_rock")
+base_y = 6.0
+blocks = true
+block_radius = 14.0
+flip = true
+
+
+[node name="Barrel151" parent="." instance=ExtResource("prop")]
+position = Vector2(-500, -420)
+texture = ExtResource("t_barrel")
+base_y = 18.0
+blocks = true
+block_radius = 12.0
+
+
+[node name="Rock152" parent="." instance=ExtResource("prop")]
+position = Vector2(520, 440)
+texture = ExtResource("t_rock")
+base_y = 6.0
+blocks = true
+block_radius = 14.0
+
+
+[node name="Rock153" parent="." instance=ExtResource("prop")]
+position = Vector2(140, -330)
+texture = ExtResource("t_rock")
+base_y = 6.0
+blocks = true
+block_radius = 14.0
+flip = true
+
+
+[node name="KeyHint" parent="." instance=ExtResource("keyhint")]
+
+[node name="Players" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="InteractionPrompt" parent="." instance=ExtResource("5")]
+
+[node name="MatchController" type="Node" parent="."]
+script = ExtResource("6")
+settings = ExtResource("8")
+
+[node name="PhaseHud" parent="." instance=ExtResource("7")]
+
+[node name="RoleDirector" type="Node" parent="." node_paths=PackedStringArray("match_controller")]
+script = ExtResource("9")
+match_controller = NodePath("../MatchController")
+
+[node name="PresenceManager" type="Node" parent="." node_paths=PackedStringArray("match_controller", "role_director", "players", "hideout", "life", "detective_ops")]
+script = ExtResource("10")
+match_controller = NodePath("../MatchController")
+role_director = NodePath("../RoleDirector")
+players = NodePath("../Players")
+hideout = NodePath("../Hideout")
+life = NodePath("../LifeTracker")
+detective_ops = NodePath("../DetectiveOps")
+
+[node name="MafiaChat" type="Node" parent="." node_paths=PackedStringArray("match_controller", "role_director", "presence")]
+script = ExtResource("11")
+match_controller = NodePath("../MatchController")
+role_director = NodePath("../RoleDirector")
+presence = NodePath("../PresenceManager")
+
+[node name="LifeTracker" type="Node" parent="." node_paths=PackedStringArray("match_controller")]
+script = ExtResource("14")
+match_controller = NodePath("../MatchController")
+
+[node name="PositionRelay" type="Node" parent="." node_paths=PackedStringArray("match_controller", "role_director", "presence", "life", "players")]
+script = ExtResource("15")
+match_controller = NodePath("../MatchController")
+role_director = NodePath("../RoleDirector")
+presence = NodePath("../PresenceManager")
+life = NodePath("../LifeTracker")
+players = NodePath("../Players")
+
+[node name="MafiaOps" type="Node" parent="." node_paths=PackedStringArray("match_controller", "role_director", "presence", "life", "relay", "players")]
+script = ExtResource("16")
+match_controller = NodePath("../MatchController")
+role_director = NodePath("../RoleDirector")
+presence = NodePath("../PresenceManager")
+life = NodePath("../LifeTracker")
+relay = NodePath("../PositionRelay")
+players = NodePath("../Players")
+
+[node name="DetectiveOps" type="Node" parent="." node_paths=PackedStringArray("match_controller", "role_director", "presence", "life")]
+script = ExtResource("17")
+match_controller = NodePath("../MatchController")
+role_director = NodePath("../RoleDirector")
+presence = NodePath("../PresenceManager")
+life = NodePath("../LifeTracker")
+
+[node name="DetectivePanel" parent="." instance=ExtResource("18")]
+
+[node name="DayOps" type="Node" parent="." node_paths=PackedStringArray("match_controller", "role_director", "presence", "life", "relay", "gallows", "players")]
+script = ExtResource("19")
+match_controller = NodePath("../MatchController")
+role_director = NodePath("../RoleDirector")
+presence = NodePath("../PresenceManager")
+life = NodePath("../LifeTracker")
+relay = NodePath("../PositionRelay")
+gallows = NodePath("../Gallows")
+players = NodePath("../Players")
+
+[node name="PublicChat" type="Node" parent="." node_paths=PackedStringArray("match_controller", "life")]
+script = ExtResource("20")
+match_controller = NodePath("../MatchController")
+life = NodePath("../LifeTracker")
+
+[node name="VotingPanel" parent="." instance=ExtResource("22")]
+
+[node name="DayChatPanel" parent="." instance=ExtResource("23")]
+
+[node name="LastWords" type="Node" parent="." node_paths=PackedStringArray("life")]
+script = ExtResource("24")
+life = NodePath("../LifeTracker")
+
+[node name="MorningReport" type="Node" parent="." node_paths=PackedStringArray("match_controller", "life", "last_words", "presence")]
+script = ExtResource("25")
+match_controller = NodePath("../MatchController")
+life = NodePath("../LifeTracker")
+last_words = NodePath("../LastWords")
+presence = NodePath("../PresenceManager")
+
+[node name="LastSentencePanel" parent="." instance=ExtResource("26")]
+
+[node name="MorningReportPanel" parent="." instance=ExtResource("27")]
+
+[node name="WinJudge" type="Node" parent="." node_paths=PackedStringArray("match_controller", "role_director", "life")]
+script = ExtResource("28")
+match_controller = NodePath("../MatchController")
+role_director = NodePath("../RoleDirector")
+life = NodePath("../LifeTracker")
+
+[node name="GameOverPanel" parent="." instance=ExtResource("29")]
+
+[node name="MafiaChatPanel" parent="." instance=ExtResource("13")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("pause")]
+
+[node name="AchievementHooks" type="Node" parent="."]
+script = ExtResource("hooks")
+
+[node name="VoicePolicy" type="Node" parent="." node_paths=PackedStringArray("match_controller", "role_director", "life", "presence")]
+script = ExtResource("vpol")
+match_controller = NodePath("../MatchController")
+role_director = NodePath("../RoleDirector")
+life = NodePath("../LifeTracker")
+presence = NodePath("../PresenceManager")
