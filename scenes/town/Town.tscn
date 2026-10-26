@@ -45,6 +45,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/PauseMenu.tscn" id="pause"]
 [ext_resource type="Script" path="res://scripts/game/achievement_hooks.gd" id="hooks"]
 [ext_resource type="Script" path="res://scripts/game/voice_policy.gd" id="vpol"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PlayersPanel.tscn" id="plist"]
 [ext_resource type="Resource" path="res://resources/settings/default_match_settings.tres" id="8"]
 
 [sub_resource type="RectangleShape2D" id="b0"]
@@ -1559,3 +1560,5 @@ match_controller = NodePath("../MatchController")
 role_director = NodePath("../RoleDirector")
 life = NodePath("../LifeTracker")
 presence = NodePath("../PresenceManager")
+
+[node name="PlayersPanel" parent="." instance=ExtResource("plist")]

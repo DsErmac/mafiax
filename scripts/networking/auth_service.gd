@@ -31,7 +31,11 @@ var _platform_ready := false
 var _attempt := 0
 
 
+var _quitting := false
+
+
 func _ready() -> void:
+	get_tree().auto_accept_quit = false  # we close the online room first (see quit_game)
 	var cfg := ConfigFile.new()
 	if cfg.load(PATH) == OK:
 		remember = bool(cfg.get_value("auth", "remember", true))
@@ -253,3 +257,24 @@ func logout_async(forget_epic: bool = false) -> void:
 	cfg.set_value("auth", "remember", remember)
 	cfg.save(PATH)
 	state_changed.emit()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		quit_game()
+
+
+## Close the window / Quit button: leave the EOS lobby (so the game disappears from the list
+## and the voice room closes) and the game connection, then exit. Never blocks longer than 3 s.
+func quit_game() -> void:
+	if _quitting:
+		return
+	_quitting = true
+	get_tree().create_timer(3.0).timeout.connect(func() -> void: get_tree().quit())
+	var eos := get_node_or_null("/root/EosService")
+	if eos:
+		await eos.leave_async()
+	var net := get_node_or_null("/root/Net")
+	if net:
+		net.close()
+	get_tree().quit()

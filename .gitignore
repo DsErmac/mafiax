@@ -4,3 +4,6 @@
 
 # EOS secrets
 /config/eos_credentials.cfg
+
+# exports
+/builds/

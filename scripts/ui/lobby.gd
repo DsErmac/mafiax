@@ -30,6 +30,9 @@ const FRIENDS := preload("res://scenes/ui/FriendsPanel.tscn")
 @onready var _friends: Button = %FriendsButton
 @onready var _voice_label: Label = %VoiceLabel
 @onready var _mic: Button = %MicButton
+@onready var _opts_row: HBoxContainer = %OptionsRow
+@onready var _min_players: OptionButton = %MinSpin
+@onready var _speed: OptionButton = %SpeedOption
 
 var _found: Array = []
 var _net: Node
@@ -69,8 +72,18 @@ func _ready() -> void:
 	_net.roster_changed.connect(_refresh)
 	multiplayer.peer_connected.connect(func(_id: int) -> void: _refresh())
 	multiplayer.peer_disconnected.connect(func(_id: int) -> void: _refresh())
+	_min_players.select(3)
+	_speed.select(0)
+	_min_players.item_selected.connect(func(_i: int) -> void: _push_options())
+	_speed.item_selected.connect(func(_i: int) -> void: _push_options())
+	_net.match_options_changed.connect(_refresh)
 	_eos_refresh.pressed.connect(_on_eos_refresh)
 	_eos_join.pressed.connect(_on_eos_join)
+	var auto := Timer.new()
+	auto.wait_time = 8.0
+	auto.timeout.connect(_auto_refresh)
+	add_child(auto)
+	auto.start()
 	_tabs.tab_changed.connect(func(t: int) -> void:
 		if t == 1 and _found.is_empty():
 			_on_eos_refresh())
@@ -159,6 +172,10 @@ func _on_back() -> void:
 
 #region Room roster
 
+func _push_options() -> void:
+	_net.set_match_options(_min_players.get_selected_id(), [1.0, 2.0, 3.0][_speed.selected])
+
+
 func _refresh() -> void:
 	var online: bool = _net.is_online()
 	var hosting := online and multiplayer.is_server()
@@ -168,6 +185,7 @@ func _refresh() -> void:
 	_address.editable = not online
 	_offline.disabled = online
 	_start.visible = hosting
+	_opts_row.visible = hosting
 	for c in _roster.get_children():
 		c.queue_free()
 	_chips.clear()
@@ -181,10 +199,12 @@ func _refresh() -> void:
 			chip.offer_friend(_net.epic_of(id))
 		_chips[id] = chip
 	_count.text = "%d / %d" % [ids.size(), _net.MAX_PLAYERS]
+	var o: Dictionary = _net.match_options
+	var rules := "Rules: %d+ players, speed x%d." % [o.min_players, int(o.speed)]
 	if hosting:
-		_hint.text = "You are the host. Press ENTER TOWN when everyone is here (6-10 players for a real match)."
+		_hint.text = "You are the host. Press ENTER TOWN when everyone is here. %s" % rules
 	elif joined:
-		_hint.text = "Waiting for the host to start the game..."
+		_hint.text = "Waiting for the host to start the game... %s" % rules
 	else:
 		_hint.text = "Host a game or join a friend to fill the room."
 
@@ -210,20 +230,27 @@ func _guess_local_ip() -> String:
 
 #region Online lobbies list
 
-func _on_eos_refresh() -> void:
+func _auto_refresh() -> void:
+	if _tabs.current_tab == 1 and not _net.is_online() and _auth.is_online() and not _eos_refresh.disabled:
+		_on_eos_refresh(true)
+
+
+func _on_eos_refresh(quiet: bool = false) -> void:
 	if not _auth.is_online():
 		_say("Sign in as a guest or with Epic to see online games.", "info")
 		return
 	var eos := Services.node("EosService")
 	_eos_refresh.disabled = true
-	_found = await eos.search_async()
+	var all: Array = await eos.search_async()
 	_eos_refresh.disabled = false
+	_found = all.filter(func(g: HLobby) -> bool: return g.available_slots > 0 and g.lobby_id != eos.lobby_id())
 	_list.clear()
 	for l in _found:
 		var o: HLobbyMember = l.get_owner()
 		_list.add_item("%s  (%d/%d)" % [o.display_name if o and o.display_name != "" else "Online game", l.members.size(), l.max_members])
 	_eos_join.disabled = _found.is_empty()
-	_say("Found %d online games." % _found.size() if not _found.is_empty() else "No online games right now - host one!", "search")
+	if not quiet:
+		_say("Found %d online games." % _found.size() if not _found.is_empty() else "No online games right now - host one!", "search")
 
 
 func _on_eos_join() -> void:

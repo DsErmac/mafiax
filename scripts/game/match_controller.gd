@@ -19,6 +19,12 @@ var _machine: MatchStateMachine
 
 
 func _ready() -> void:
+	# Private copy: the host's lobby options (min players, speed) never touch the shared resource.
+	settings = settings.duplicate()
+	var net := Services.node("Net")
+	if net:
+		settings.min_players = int(net.match_options.get("min_players", settings.min_players))
+		settings.time_scale = float(net.match_options.get("speed", settings.time_scale))
 	if multiplayer.is_server():
 		_machine = MatchStateMachine.new(settings)
 		_machine.phase_changed.connect(_on_machine_phase_changed)

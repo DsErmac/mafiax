@@ -26,6 +26,9 @@ var speaking: Dictionary = {}  # peer id -> bool (only peers we may hear, and ou
 ## Set by the town: returns {peer id: Vector2} for the players we can currently see.
 var positions: Callable
 
+## Players this listener silenced personally (this session only).
+var muted_peers: Dictionary = {}
+
 var _hear: Array = []
 var _speak := true
 var _policy_set := false
@@ -193,6 +196,19 @@ func _typing() -> bool:
 	return f is LineEdit or f is TextEdit
 
 
+func set_peer_muted(peer: int, on: bool) -> void:
+	if on:
+		muted_peers[peer] = true
+	else:
+		muted_peers.erase(peer)
+	_timer = APPLY_INTERVAL
+	state_changed.emit()
+
+
+func is_peer_muted(peer: int) -> bool:
+	return muted_peers.has(peer)
+
+
 func toggle_mute() -> void:
 	muted = not muted
 	_timer = APPLY_INTERVAL
@@ -237,7 +253,7 @@ func _apply() -> void:
 		if puid == me or puid == "":
 			continue
 		var peer: int = net.peer_of_puid(puid)
-		var allowed := peer != 0 and (not _policy_set or _hear.has(peer))
+		var allowed := peer != 0 and (not _policy_set or _hear.has(peer)) and not muted_peers.has(peer)
 		var gain := 1.0
 		if allowed and proximity and day_like and my_pos != Vector2.INF and pos.has(peer):
 			gain = VoiceRules.proximity_gain(my_pos.distance_to(pos[peer]))

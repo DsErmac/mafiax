@@ -7,6 +7,7 @@ signal connection_failed
 signal server_disconnected
 signal roster_changed
 signal voice_room_changed(lobby_id: String)
+signal match_options_changed
 
 const DEFAULT_PORT := 7777
 const MAX_PLAYERS := 10
@@ -21,6 +22,8 @@ var roster: Dictionary = {}
 var identities: Dictionary = {}
 ## EOS lobby id carrying the voice room, shared by the host ("" = none).
 var voice_room_id := ""
+## Chosen by the host in the lobby and shared with everybody: {"min_players": 3-6, "speed": 1-3}.
+var match_options: Dictionary = {"min_players": 6, "speed": 1.0}
 ## Set by the friends list: {"addr","port"} the lobby should connect to as soon as it opens.
 var pending_join: Dictionary = {}
 ## Shown on the main menu after an unexpected disconnect.
@@ -67,6 +70,7 @@ func close() -> void:
 	if voice_room_id != "":
 		voice_room_id = ""
 		voice_room_changed.emit("")
+	match_options = {"min_players": 6, "speed": 1.0}
 
 
 func is_online() -> bool:
@@ -140,6 +144,23 @@ func _on_peer_connected(id: int) -> void:
 		_roster_sync.rpc_id(id, roster, identities)
 		if voice_room_id != "":
 			_voice_room.rpc_id(id, voice_room_id)
+		_match_options_rpc.rpc_id(id, match_options)
+
+
+## Host: change the match rules everybody will play with (clamped).
+func set_match_options(min_players: int, speed: float) -> void:
+	if not multiplayer.is_server():
+		return
+	match_options = {"min_players": clampi(min_players, 3, 6), "speed": clampf(speed, 1.0, 3.0)}
+	match_options_changed.emit()
+	if is_online():
+		_match_options_rpc.rpc(match_options)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _match_options_rpc(o: Dictionary) -> void:
+	match_options = {"min_players": clampi(int(o.get("min_players", 6)), 3, 6), "speed": clampf(float(o.get("speed", 1.0)), 1.0, 3.0)}
+	match_options_changed.emit()
 
 
 ## Host: tell everybody which EOS lobby holds the voice room.

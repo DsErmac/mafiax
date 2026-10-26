@@ -47,3 +47,12 @@ static func notify(title: String, text: String = "", icon: String = "info", kind
 	var n := node("Notifier")
 	if n:
 		n.show_toast(title, text, icon, kind)
+
+
+## Quit the game cleanly (closes the online room first).
+static func quit_game() -> void:
+	var a := node("AuthService")
+	if a:
+		a.quit_game()
+	else:
+		(Engine.get_main_loop() as SceneTree).quit()

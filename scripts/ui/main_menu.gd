@@ -42,7 +42,7 @@ func _ready() -> void:
 	_ach.pressed.connect(func() -> void: _open(ACHIEVEMENTS))
 	_how.pressed.connect(func() -> void: _open(HOW_TO))
 	_settings.pressed.connect(func() -> void: _open(SETTINGS))
-	_quit.pressed.connect(func() -> void: get_tree().quit())
+	_quit.pressed.connect(Services.quit_game)
 	_sign_out.pressed.connect(_on_sign_out)
 	_setup_account_card()
 	_friend_badge = _make_badge(_friends)

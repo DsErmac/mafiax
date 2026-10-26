@@ -39,7 +39,7 @@ net() {
 }
 
 unit m1_smoke.gd; unit m3_eos_config.gd; unit m4_state_machine.gd; unit m5_logic.gd
-unit m6_logic.gd; unit m8_logic.gd; unit m9_logic.gd; unit m10_logic.gd; unit m11_logic.gd
+unit m6_logic.gd; unit m8_logic.gd; unit m9_logic.gd; unit m10_logic.gd; unit m11_logic.gd; unit m12_logic.gd
 net m2_net.gd "" ""
 net m4_net.gd "" ""
 net m5_net.gd "" "" ""
