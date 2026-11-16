@@ -7,6 +7,7 @@
 cd "$(dirname "$0")/.." || exit 1
 GODOT=("${@:-flatpak run --filesystem=$PWD org.godotengine.Godot}")
 G="${GODOT[*]} --headless --path $PWD"
+[[ "${SHOW_UI:-0}" == "1" ]] && G="${GODOT[*]} --path $PWD"
 L="${TMPDIR:-/tmp}"
 fail=0
 
@@ -40,6 +41,11 @@ net() {
 
 unit m1_smoke.gd; unit m3_eos_config.gd; unit m4_state_machine.gd; unit m5_logic.gd
 unit m6_logic.gd; unit m8_logic.gd; unit m9_logic.gd; unit m10_logic.gd; unit m11_logic.gd; unit m12_logic.gd
+unit m14_logic.gd; unit m15_logic.gd; unit m16_touch_runtime.gd; unit m16_button_fit.gd; unit m16_host_lifecycle.gd
+unit m24_spectator_ui.gd
+unit m25_profile_ui.gd
+unit m26_accessibility_ui.gd
+unit m42_reconnect.gd
 net m2_net.gd "" ""
 net m4_net.gd "" ""
 net m5_net.gd "" "" ""
@@ -53,4 +59,9 @@ net m11_net.gd "" "" ""
 net m10_leave_net.gd quit quit quit
 net m10_leave_net.gd host host
 net m10_leave_net.gd leave leave leave leave "leave late"
+net m13_net.gd "" ""
+net m14_net.gd "" "" ""
+net m16_ui_net.gd "" "" "" "" ""
+net m18_multi_mafia_net.gd "" "" "" "" "" ""
+net m19_replay_net.gd "" "" ""
 exit $fail

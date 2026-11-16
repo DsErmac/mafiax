@@ -7,7 +7,8 @@ const SPANS := {
 	Phase.Id.MORNING: [360, 480],
 	Phase.Id.DAY: [480, 1020],
 	Phase.Id.VOTING: [1020, 1140],
-	Phase.Id.EXECUTION: [1140, 1440],
+	Phase.Id.EXECUTION: [1140, 1380],
+	Phase.Id.DOCTOR: [1380, 1440],
 	Phase.Id.MAFIA: [0, 90],
 	Phase.Id.DETECTIVE: [90, 180],
 	Phase.Id.DEATH_RESOLUTION: [180, 180],
@@ -26,7 +27,7 @@ static func minutes(phase: Phase.Id, time_left: float, duration: float) -> int:
 static func format(mins: int) -> String:
 	if mins < 0:
 		return "--:--"
-	var h := (mins / 60) % 24
+	var h := int(mins / 60.0) % 24
 	var suffix := "AM" if h < 12 else "PM"
 	var h12 := h % 12
 	if h12 == 0:

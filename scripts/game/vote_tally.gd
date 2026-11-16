@@ -32,6 +32,10 @@ func vote_of(voter: int) -> int:
 	return _votes.get(voter, 0)
 
 
+func snapshot() -> Dictionary:
+	return _votes.duplicate()
+
+
 func counts() -> Dictionary:
 	var c := {}
 	for v in _votes:
@@ -62,3 +66,20 @@ func remove_player(peer: int) -> void:
 	for v in _votes.keys():
 		if _votes[v] == peer:
 			_votes.erase(v)
+
+
+## Keep a live ballot intact when an authenticated participant receives a new
+## transport peer id.
+func remap_player(old_peer: int, new_peer: int) -> void:
+	var voter_i := voters.find(old_peer)
+	if voter_i >= 0:
+		voters[voter_i] = new_peer
+	var target_i := targets.find(old_peer)
+	if target_i >= 0:
+		targets[target_i] = new_peer
+	var remapped := {}
+	for voter in _votes:
+		var next_voter := new_peer if int(voter) == old_peer else int(voter)
+		var target := int(_votes[voter])
+		remapped[next_voter] = new_peer if target == old_peer else target
+	_votes = remapped

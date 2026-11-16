@@ -107,8 +107,21 @@ func _on_phase_changed(new_phase: Phase.Id) -> void:
 func _notify(peer_id: int, state: LifeState.Id, secs: float) -> void:
 	if peer_id == multiplayer.get_unique_id():
 		_set_my_state(state, secs)
-	else:
+	elif not BotPeers.is_bot(peer_id):
 		_set_my_state.rpc_id(peer_id, state, secs)
+
+
+func remap_peer(old_peer: int, new_peer: int) -> void:
+	if _states.has(old_peer):
+		_states[new_peer] = _states[old_peer]
+		_states.erase(old_peer)
+	if _dying_left.has(old_peer):
+		_dying_left[new_peer] = _dying_left[old_peer]
+		_dying_left.erase(old_peer)
+
+
+func sync_to(peer_id: int) -> void:
+	_notify(peer_id, state_of(peer_id), float(_dying_left.get(peer_id, 0.0)))
 
 
 @rpc("authority", "call_remote", "reliable")

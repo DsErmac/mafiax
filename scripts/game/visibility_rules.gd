@@ -5,7 +5,8 @@ extends RefCounted
 
 
 static func is_night(phase: Phase.Id) -> bool:
-	return phase == Phase.Id.MAFIA or phase == Phase.Id.DETECTIVE or phase == Phase.Id.DEATH_RESOLUTION
+	return phase == Phase.Id.MAFIA or phase == Phase.Id.DETECTIVE or phase == Phase.Id.DEATH_RESOLUTION \
+		or phase == Phase.Id.DOCTOR
 
 
 ## `witness` = the server granted this observer a temporary view of the subject

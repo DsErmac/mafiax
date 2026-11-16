@@ -1,10 +1,11 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/phase_hud.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/ui/icon_sun.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/ui/portrait_citizen.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/ui/icon_clock.png" id="4"]
 [ext_resource type="Script" path="res://scripts/ui/minimap.gd" id="5"]
+[ext_resource type="Texture2D" path="res://assets/ui/bg_night_room.png" id="room"]
 
 [sub_resource type="LabelSettings" id="banner"]
 font_size = 76
@@ -23,6 +24,79 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="NightRoom" type="Control" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="TextureRect" parent="Root/NightRoom"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("room")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="Root/NightRoom"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.28)
+
+[node name="Card" type="PanelContainer" parent="Root/NightRoom"]
+layout_mode = 1
+offset_left = 380.0
+offset_top = 220.0
+offset_right = 900.0
+offset_bottom = 420.0
+theme_type_variation = &"GoldPanel"
+
+[node name="VBox" type="VBoxContainer" parent="Root/NightRoom/Card"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Root/NightRoom/Card/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Root/NightRoom/Card/VBox/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Root/NightRoom/Card/VBox/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Inside your room"
+
+[node name="Message" type="Label" parent="Root/NightRoom/Card/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Wait for morning."
+autowrap_mode = 3
+
+[node name="LeaveRoom" type="Button" parent="Root/NightRoom/Card/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "GO OUTSIDE"
 
 [node name="TopCenter" type="VBoxContainer" parent="Root"]
 layout_mode = 1
@@ -125,7 +199,7 @@ theme_override_constants/separation = -2
 [node name="Caption" type="Label" parent="Root/RoleCard/HBox/VBox"]
 layout_mode = 2
 theme_type_variation = &"SmallLabel"
-text = "YOUR ROLE"
+text = "ROLE"
 
 [node name="RoleName" type="Label" parent="Root/RoleCard/HBox/VBox"]
 unique_name_in_owner = true
@@ -223,6 +297,19 @@ theme_override_font_sizes/font_size = 18
 text = "Voice"
 alignment = 0
 expand_icon = true
+
+[node name="CasebookButton" type="Button" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+offset_left = 1010.0
+offset_top = 300.0
+offset_right = 1266.0
+offset_bottom = 352.0
+focus_mode = 0
+theme_type_variation = &"SecondaryButton"
+theme_override_font_sizes/font_size = 18
+text = "CASEBOOK [B]"
 
 [node name="Toasts" type="VBoxContainer" parent="Root"]
 unique_name_in_owner = true

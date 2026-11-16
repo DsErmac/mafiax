@@ -10,9 +10,9 @@ func _initialize() -> void:
 func _run() -> void:
 	var net := root.get_node("Net")
 	net.set_match_options(2, 9.0)
-	_check("host options are clamped (min 3, speed 3)", net.match_options == {"min_players": 3, "speed": 3.0})
+	_check("host options are clamped (min 3, speed 3)", net.match_options == {"min_players": 3, "speed": 3.0, "doctor": false, "jester": false})
 	net.set_match_options(5, 2.0)
-	_check("valid options are kept", net.match_options == {"min_players": 5, "speed": 2.0})
+	_check("valid options are kept", net.match_options == {"min_players": 5, "speed": 2.0, "doctor": false, "jester": false})
 	var shared: MatchSettings = load("res://resources/settings/default_match_settings.tres")
 	var mc := MatchController.new()
 	mc.settings = shared

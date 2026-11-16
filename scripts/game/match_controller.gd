@@ -25,6 +25,8 @@ func _ready() -> void:
 	if net:
 		settings.min_players = int(net.match_options.get("min_players", settings.min_players))
 		settings.time_scale = float(net.match_options.get("speed", settings.time_scale))
+		settings.doctor_count = 1 if net.match_options.get("doctor", false) else 0
+		settings.jester_count = 1 if net.match_options.get("jester", false) else 0
 	if multiplayer.is_server():
 		_machine = MatchStateMachine.new(settings)
 		_machine.phase_changed.connect(_on_machine_phase_changed)

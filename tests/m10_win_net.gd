@@ -8,9 +8,15 @@ var _wired := false
 var _my_id := 0
 var _role := -1
 var _early_reveal := false
+var _early_replay := false
 var _held_table := false
 var _game_over: Array = []
 var _reports: Array = []
+var _role_card_seen := false
+var _vote_panel_seen := false
+var _vote_button_used := false
+var _vote_ack_seen := false
+var _end_screen_seen := false
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -78,14 +84,28 @@ func _server(net: Node) -> void:
 		_check("the executed player's role was revealed", day.executed_log.size() == 1 and day.executed_log[0].victim == 1 and day.executed_log[0].role == Roles.Id.MAFIA)
 		_check("executed Mafia is a ghost", life.state_of(1) == LifeState.Id.GHOST)
 	_check("game over reveals every role to everyone", judge.revealed_roles == roles)
+	if mode == "town":
+		_check("host case replay preserves the final ballots", judge.replay_events.any(func(e: Dictionary) -> bool: return e.get("kind") == "ballot" and not (e.get("votes", {}) as Dictionary).is_empty()))
 	# nothing can happen once the match has ended
 	var someone: int = peers[peers.size() - 1]
 	_check("no actions after game over", not chat.server_submit(someone, "hi") and not day.server_cast(someone, 1)
 		and not mops.server_set_target(1, someone) and not dops.server_choose(det, DetectiveTool.Id.BRIEFCASE)
 		and day.server_visit(someone, det) == "" and not mops.server_attack(1))
 	var frozen_phase := mc.phase
-	await create_timer(1.5).timeout
+	# The cinematic credits lead into the interactive result after 12 seconds.
+	await _wait(func(): return _s("GameOverPanel/Root") != null and _s("GameOverPanel/Root").visible, 16.0)
 	_check("the match stays over", mc.phase == frozen_phase)
+	_check("host end screen is visible", _s("GameOverPanel/Root").visible)
+
+func _click_host_vote() -> void:
+	var voting := _s("VotingPanel")
+	if voting == null:
+		return
+	var button := voting._buttons.get(1) as Button
+	if button:
+		button.set_pressed_no_signal(true)
+		button.pressed.emit()
+		_vote_button_used = true
 
 func _client(net: Node) -> void:
 	net.join("127.0.0.1")
@@ -101,12 +121,27 @@ func _client(net: Node) -> void:
 			judge.game_over.connect(func(w, r): _game_over.append([w, r]))
 			rep.report_received.connect(func(e): _reports.append(e))
 			if mode == "town":
-				day.voting_opened.connect(func(_a): day.request_cast(1))
+				day.voting_opened.connect(func(_a): _click_host_vote.call_deferred())
 		if rd:
 			_role = rd.my_role
 			_held_table = _held_table or not rd._roles.is_empty()
+			var hud := _s("PhaseHud")
+			if hud and _role != Roles.Id.UNKNOWN:
+				_role_card_seen = _role_card_seen or (hud.get_node("%RoleCard").visible
+					and hud.get_node("%RoleName").text == Roles.label(_role))
+		if mc and mc.phase == Phase.Id.VOTING:
+			_vote_panel_seen = _vote_panel_seen or _s("VotingPanel/Panel").visible
+			if day:
+				_vote_ack_seen = _vote_ack_seen or day.my_vote == 1
+		if mc and mc.phase == Phase.Id.GAME_OVER:
+			var over := _s("GameOverPanel")
+			if over and over.get_node("Root").visible:
+				var expected := "DEFEAT" if mode == "mafia" else "VICTORY!"
+				_end_screen_seen = _end_screen_seen or over.get_node("%Title").text == expected
 		if judge and mc and mc.phase != Phase.Id.GAME_OVER and not judge.revealed_roles.is_empty():
 			_early_reveal = true
+		if judge and mc and mc.phase != Phase.Id.GAME_OVER and not judge.replay_events.is_empty():
+			_early_replay = true
 		if root.multiplayer.get_unique_id() > 1:
 			_my_id = root.multiplayer.get_unique_id()
 		await create_timer(0.05).timeout
@@ -120,6 +155,14 @@ func _finish() -> void:
 		_check("client got the full role list", roles.size() == (3 if mode == "mafia" else 4) and n_m == 1 and roles.values().count(Roles.Id.DETECTIVE) == 1)
 		_check("revealed role matches the one it was dealt", roles.get(_my_id, -1) == _role)
 	_check("roles stayed secret until the end", not _early_reveal and not _held_table)
+	_check("case replay stayed private until the end", not _early_replay)
+	if mode == "town":
+		_check("client received final ballots with case replay", (_s("WinJudge") as WinJudge).replay_events.any(func(e: Dictionary) -> bool: return e.get("kind") == "ballot"))
+	_check("assigned role appears on HUD", _role_card_seen)
+	_check("voting panel appears", _vote_panel_seen)
+	_check("winner appears on the end screen", _end_screen_seen)
+	if mode == "town":
+		_check("vote card press was accepted", _vote_button_used and _vote_ack_seen)
 	if mode == "mafia":
 		_check("client saw the final report", _reports.size() == 1 and _reports[0].size() == 1)
 	quit(1 if failed else 0)

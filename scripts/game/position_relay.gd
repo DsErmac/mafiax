@@ -17,6 +17,10 @@ var _last: Dictionary = {}     # peer -> {pos, t}                (server)
 var _locked: Dictionary = {}   # peer -> true                    (server)
 var _witness: Dictionary = {}  # subject -> {observer -> expiry msec}
 var _tick := 0.0
+var _sent_seq := 0
+var _accepted_seq: Dictionary = {}  # client peer -> latest input sequence (server)
+var _forward_seq: Dictionary = {}   # subject -> latest forwarded sequence (server)
+var _received_seq: Dictionary = {}  # subject -> latest received sequence (client)
 
 
 func _ready() -> void:
@@ -30,6 +34,34 @@ func reset(peer_id: int) -> void:
 	var n := players.get_node_or_null(str(peer_id)) as Node2D
 	if n:
 		_last[peer_id] = {"pos": n.global_position, "t": Time.get_ticks_msec()}
+
+
+func forget_peer(peer_id: int) -> void:
+	_last.erase(peer_id)
+	_accepted_seq.erase(peer_id)
+	_forward_seq.erase(peer_id)
+	_received_seq.erase(peer_id)
+	_vis.erase(peer_id)
+
+
+func remap_peer(old_peer: int, new_peer: int) -> void:
+	for table in [_last, _locked, _accepted_seq, _forward_seq, _received_seq, _witness]:
+		if table.has(old_peer):
+			table[new_peer] = table[old_peer]
+			table.erase(old_peer)
+	if _vis.has(old_peer):
+		_vis[new_peer] = _vis[old_peer]
+		_vis.erase(old_peer)
+	for observer in _vis:
+		var row: Dictionary = _vis[observer]
+		if row.has(old_peer):
+			row[new_peer] = row[old_peer]
+			row.erase(old_peer)
+	for subject in _witness:
+		var witnesses: Dictionary = _witness[subject]
+		if witnesses.has(old_peer):
+			witnesses[new_peer] = witnesses[old_peer]
+			witnesses.erase(old_peer)
 
 
 func set_locked(peer_id: int, on: bool) -> void:
@@ -69,13 +101,18 @@ func submit_local(pos: Vector2) -> void:
 	if multiplayer.is_server():
 		_server_accept(multiplayer.get_unique_id(), pos)
 	else:
-		_submit.rpc_id(1, pos)
+		_sent_seq += 1
+		_submit.rpc_id(1, _sent_seq, pos)
 
 
-@rpc("any_peer", "call_remote", "unreliable_ordered")
-func _submit(pos: Vector2) -> void:
+@rpc("any_peer", "call_remote", "unreliable")
+func _submit(seq: int, pos: Vector2) -> void:
 	if multiplayer.is_server():
-		_server_accept(multiplayer.get_remote_sender_id(), pos)
+		var sender := multiplayer.get_remote_sender_id()
+		if seq <= int(_accepted_seq.get(sender, 0)):
+			return
+		_accepted_seq[sender] = seq
+		_server_accept(sender, pos)
 
 
 func _server_accept(peer_id: int, pos: Vector2) -> bool:
@@ -88,13 +125,16 @@ func _server_accept(peer_id: int, pos: Vector2) -> bool:
 		var dt := clampf((Time.get_ticks_msec() - last.t) / 1000.0, 0.02, 1.0)
 		ok = ok and pos.distance_to(last.pos) <= max_speed * dt * 1.5 + 12.0
 		if not ok:
-			_correct.rpc_id(peer_id, node.global_position)
+			if not BotPeers.is_bot(peer_id):
+				_correct.rpc_id(peer_id, node.global_position)
 			return false
 		node.global_position = pos
 	_last[peer_id] = {"pos": node.global_position, "t": Time.get_ticks_msec()}
+	var forward_seq := int(_forward_seq.get(peer_id, 0)) + 1
+	_forward_seq[peer_id] = forward_seq
 	for obs in match_controller.get_player_ids():
-		if obs != peer_id and obs != multiplayer.get_unique_id() and visible_to(obs, peer_id):
-			_remote_pos.rpc_id(obs, peer_id, node.global_position)
+		if obs != peer_id and obs != multiplayer.get_unique_id() and not BotPeers.is_bot(obs) and visible_to(obs, peer_id):
+			_remote_pos.rpc_id(obs, peer_id, forward_seq, node.global_position)
 	return true
 
 
@@ -105,10 +145,13 @@ func _correct(pos: Vector2) -> void:
 		me.global_position = pos
 
 
-@rpc("authority", "call_remote", "unreliable_ordered")
-func _remote_pos(subject: int, pos: Vector2) -> void:
+@rpc("authority", "call_remote", "unreliable")
+func _remote_pos(subject: int, seq: int, pos: Vector2) -> void:
+	if seq <= int(_received_seq.get(subject, 0)):
+		return
+	_received_seq[subject] = seq
 	var n := players.get_node_or_null(str(subject)) as Node2D
-	if n:
+	if n and (not n is Player or (n as Player).seen):
 		n.global_position = pos
 
 #endregion
@@ -129,6 +172,8 @@ func _physics_process(delta: float) -> void:
 func refresh_visibility(force_observer: int = 0) -> void:
 	var ids := match_controller.get_player_ids()
 	for obs in ids:
+		if BotPeers.is_bot(obs):
+			continue
 		if obs == force_observer:
 			_vis.erase(obs)
 		for sub in ids:
@@ -141,7 +186,8 @@ func refresh_visibility(force_observer: int = 0) -> void:
 			row[sub] = vis
 			_vis[obs] = row
 			var n := players.get_node_or_null(str(sub)) as Node2D
-			var pos := n.global_position if n else Vector2.ZERO
+			# A position is only ever sent together with permission to see it.
+			var pos := n.global_position if (n and vis) else Vector2.ZERO
 			if obs == multiplayer.get_unique_id():
 				_set_visible(sub, vis, pos)
 			else:
@@ -152,7 +198,9 @@ func refresh_visibility(force_observer: int = 0) -> void:
 func _set_visible(subject: int, vis: bool, pos: Vector2) -> void:
 	var p := players.get_node_or_null(str(subject)) as Player
 	if p:
-		p.global_position = pos
+		if vis:
+			p.global_position = pos
+		p.visibility_known = true
 		p.seen = vis
 		p.refresh_visibility()
 

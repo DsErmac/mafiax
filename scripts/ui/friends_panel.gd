@@ -1,6 +1,8 @@
 extends Modal
 ## Friends / Requests / Recent players. Opened from the main menu and the lobby.
 
+const OfficePanelLayout := preload("res://scripts/ui/office_panel_layout.gd")
+
 signal join_requested(info: Dictionary)
 
 enum Tab { FRIENDS, REQUESTS, RECENT }
@@ -17,6 +19,8 @@ var _group := ButtonGroup.new()
 
 
 func _after_ready() -> void:
+	get_viewport().size_changed.connect(func() -> void: OfficePanelLayout.apply(self, 700.0, 600.0))
+	OfficePanelLayout.apply(self, 700.0, 600.0)
 	_service = Services.node("FriendsService")
 	_close.pressed.connect(close)
 	_refresh.pressed.connect(func() -> void:
@@ -164,7 +168,7 @@ func _row(title: String, sub: String, online: bool, buttons: Array, seed_text: S
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
 	var av := TextureRect.new()
-	av.texture = load("res://assets/ui/avatar_%d.png" % (absi(seed_text.hash()) % 10))
+	av.texture = load("res://assets/ui/avatar_%d.png" % (absi(seed_text.hash()) % 5))
 	av.custom_minimum_size = Vector2(54, 54)
 	av.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	av.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

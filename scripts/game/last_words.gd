@@ -53,6 +53,17 @@ func take(peer: int) -> String:
 	return s
 
 
+func remap_peer(old_peer: int, new_peer: int) -> void:
+	if _sentences.has(old_peer):
+		_sentences[new_peer] = _sentences[old_peer]
+		_sentences.erase(old_peer)
+
+
+func sync_to(peer_id: int) -> void:
+	if _sentences.has(peer_id):
+		_ack.rpc_id(peer_id, _sentences[peer_id])
+
+
 @rpc("authority", "call_remote", "reliable")
 func _ack(text: String) -> void:
 	submitted = true

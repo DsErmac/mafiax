@@ -1,5 +1,6 @@
 extends Control
-## First screen: pick Epic / Guest / Offline. Signs in silently when a choice was remembered.
+## First screen: pick Epic / Guest / Offline. Guest sign-in stays explicit so a slow EOS
+## setup cannot hold the first rendered frame; Offline always remains available.
 
 const MAIN_MENU := "res://scenes/menu/MainMenu.tscn"
 
@@ -47,14 +48,15 @@ func _ready() -> void:
 		_play_offline()
 	elif has_creds and saved == 2:
 		_sign_in("persistent")
-	elif has_creds and saved == 1:
-		_sign_in("guest")
+	# A remembered Guest choice still keeps its device identity, but the player chooses
+	# Guest each launch. EOS setup can stall before the first frame on some machines.
 
 
 
 func _process(delta: float) -> void:
 	_t += delta
 	if _busy.visible:
+		_spinner.pivot_offset = _spinner.size / 2.0
 		_spinner.rotation += delta * 5.0
 	_logo.scale = Vector2.ONE * (1.0 + sin(_t * 2.0) * 0.012)
 
@@ -79,7 +81,6 @@ func _set_busy(on: bool, label: String = "", hint: String = "") -> void:
 	_busy_label.text = label
 	_busy_hint.text = hint
 	if on:
-		_spinner.pivot_offset = _spinner.size / 2.0
 		_error_pill.visible = false
 
 

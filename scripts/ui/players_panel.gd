@@ -54,16 +54,27 @@ func _row(id: int, fs: Node) -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	var av := TextureRect.new()
-	av.texture = load("res://assets/ui/avatar_%d.png" % PlayerNames.color_index(id))
+	av.texture = load("res://assets/ui/avatar_%d.png" % (PlayerNames.color_index(id) % 5))
 	av.custom_minimum_size = Vector2(40, 40)
 	av.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	av.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	h.add_child(av)
+	var identity := VBoxContainer.new()
+	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.add_theme_constant_override("separation", -4)
+	h.add_child(identity)
 	var n := Label.new()
 	n.text = PlayerNames.of(id) + ("  (you)" if me else "")
-	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	n.clip_text = true
-	h.add_child(n)
+	n.add_theme_color_override("font_color", PlayerNames.accent_of(id).lightened(0.32))
+	identity.add_child(n)
+	var title := PlayerNames.title_of(id)
+	if title != "":
+		var title_label := Label.new()
+		title_label.text = title
+		title_label.add_theme_font_size_override("font_size", 12)
+		title_label.add_theme_color_override("font_color", PlayerNames.accent_of(id))
+		identity.add_child(title_label)
 	var sp := TextureRect.new()
 	sp.texture = load("res://assets/ui/icon_volume.png")
 	sp.custom_minimum_size = Vector2(26, 26)

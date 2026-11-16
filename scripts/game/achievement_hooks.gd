@@ -52,7 +52,9 @@ func _on_game_over(winner: WinRules.Winner, roles: Dictionary) -> void:
 	Services.achieve("matches_played")
 	if _life.my_state == LifeState.Id.ALIVE:
 		Services.achieve("survived")
-	if winner == WinRules.Winner.TOWN and me != Roles.Id.MAFIA:
+	if winner == WinRules.Winner.TOWN and me != Roles.Id.MAFIA and me != Roles.Id.JESTER:
 		Services.achieve("wins_town")
+	elif winner == WinRules.Winner.JESTER and me == Roles.Id.JESTER:
+		Services.achieve("wins_jester")
 	elif winner == WinRules.Winner.MAFIA and me == Roles.Id.MAFIA:
 		Services.achieve("wins_mafia")

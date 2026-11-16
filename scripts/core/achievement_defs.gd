@@ -25,6 +25,19 @@ const ALL := [
 	{"id": "chatterbox", "title": "Chatterbox", "desc": "Send 50 chat messages.", "icon": "chat", "stat": "chat_sent", "goal": 50, "points": 20},
 	{"id": "loud_clear", "title": "Loud and Clear", "desc": "Talk for one minute in voice chat.", "icon": "volume", "stat": "voice_seconds", "goal": 60, "points": 20},
 	{"id": "better_together", "title": "Better Together", "desc": "Send a friend request.", "icon": "people", "stat": "friends_added", "goal": 1, "points": 15},
+	{"id": "veteran", "title": "Veteran", "desc": "Finish 50 matches.", "icon": "shield", "stat": "matches_played", "goal": 50, "points": 60},
+	{"id": "town_hero", "title": "Hero of the Town", "desc": "Win 10 matches as Town.", "icon": "trophy", "stat": "wins_town", "goal": 10, "points": 50},
+	{"id": "godfather", "title": "Godfather", "desc": "Win 10 matches as the Mafia.", "icon": "crown", "stat": "wins_mafia", "goal": 10, "points": 70},
+	{"id": "chief_inspector", "title": "Chief Inspector", "desc": "Find 5 Mafia with the Detective's briefcase.", "icon": "search", "stat": "mafia_found", "goal": 5, "points": 45},
+	{"id": "bloodhound", "title": "Bloodhound", "desc": "See 10 Mafia executed while you are Town.", "icon": "skull", "stat": "mafia_caught", "goal": 10, "points": 50},
+	{"id": "civic_duty", "title": "Civic Duty", "desc": "Cast 100 votes.", "icon": "ballot", "stat": "votes_cast", "goal": 100, "points": 40},
+	{"id": "social_butterfly", "title": "Social Butterfly", "desc": "Send 250 chat messages.", "icon": "chat", "stat": "chat_sent", "goal": 250, "points": 35},
+	{"id": "storyteller", "title": "Storyteller", "desc": "Talk for 10 minutes in voice chat.", "icon": "volume", "stat": "voice_seconds", "goal": 600, "points": 40},
+	{"id": "door_to_door", "title": "Door to Door", "desc": "Visit 100 houses.", "icon": "door", "stat": "houses_visited", "goal": 100, "points": 35},
+	{"id": "haunted", "title": "Haunted Town", "desc": "Become a ghost 10 times.", "icon": "ghost", "stat": "ghosts", "goal": 10, "points": 30, "secret": true},
+	{"id": "trickster", "title": "Trickster", "desc": "Win a match as the Jester.", "icon": "mask", "stat": "wins_jester", "goal": 1, "points": 40},
+	{"id": "lifesaver", "title": "Lifesaver", "desc": "Save someone from the Mafia as the Doctor.", "icon": "heart", "stat": "saves", "goal": 1, "points": 30},
+	{"id": "guardian_angel", "title": "Guardian Angel", "desc": "Save 5 players as the Doctor.", "icon": "shield", "stat": "saves", "goal": 5, "points": 50},
 ]
 
 

@@ -7,6 +7,7 @@ extends Node
 signal voting_opened(candidates: Array)
 signal vote_acked(target: int)
 signal tally_published(counts: Dictionary, executed: int, tie: bool)
+signal ballot_closed(votes: Dictionary, executed: int, tie: bool)
 signal executed(victim: int, role: Roles.Id)
 signal id_card(owner_id: int, display_name: String, house_name: String, at_home: bool)
 signal id_locked
@@ -84,6 +85,27 @@ func player_left(peer: int) -> void:
 		relay.set_locked(peer, false)
 
 
+func remap_peer(old_peer: int, new_peer: int) -> void:
+	if _tally:
+		_tally.remap_player(old_peer, new_peer)
+	if _executing == old_peer:
+		_executing = new_peer
+	for entry in executed_log:
+		if int(entry.get("victim", 0)) == old_peer:
+			entry["victim"] = new_peer
+	var i := candidates.find(old_peer)
+	if i >= 0:
+		candidates[i] = new_peer
+	if my_vote == old_peer:
+		my_vote = new_peer
+
+
+func sync_to(peer_id: int) -> void:
+	if match_controller.phase == Phase.Id.VOTING and _tally:
+		_voting_open_rpc.rpc_id(peer_id, _tally.targets)
+		_vote_acked_rpc.rpc_id(peer_id, _tally.vote_of(peer_id))
+
+
 #region Server: voting
 
 func _alive_ids() -> Array:
@@ -111,7 +133,8 @@ func _on_phase_changed(new_phase: Phase.Id) -> void:
 		var alive := _alive_ids()
 		_tally = VoteTally.new(alive, alive)
 		for id in match_controller.get_player_ids():
-			_send_to(id, _voting_open_rpc, alive)
+			if not BotPeers.is_bot(id):
+				_send_to(id, _voting_open_rpc, alive)
 	elif old == Phase.Id.VOTING:
 		_close_voting()
 	if new_phase != Phase.Id.EXECUTION and _executing != 0:
@@ -124,11 +147,12 @@ func _close_voting() -> void:
 	if _tally == null:
 		return
 	var res := _tally.result()
+	ballot_closed.emit(_tally.snapshot(), res.executed, res.tie)
 	_tally = null
 	for id in match_controller.get_player_ids():
 		if id == multiplayer.get_unique_id():
 			_tally_rpc(res.counts, res.executed, res.tie)
-		else:
+		elif not BotPeers.is_bot(id):
 			_tally_rpc.rpc_id(id, res.counts, res.executed, res.tie)
 	if res.executed != 0:
 		_run_execution(res.executed)
@@ -147,7 +171,8 @@ func _run_execution(victim: int) -> void:
 	await get_tree().create_timer(delay * 0.5).timeout
 	if _executing != victim:
 		return
-	_drop.rpc()
+	if BotPeers.is_online():
+		_drop.rpc()
 	gallows.play_drop()
 	await get_tree().create_timer(delay * 0.5).timeout
 	if _executing == victim:
@@ -165,12 +190,13 @@ func _finish_execution(victim: int) -> void:
 	for id in match_controller.get_player_ids():
 		if id == multiplayer.get_unique_id():
 			_reveal(victim, role)
-		else:
+		elif not BotPeers.is_bot(id):
 			_reveal.rpc_id(id, victim, role)
 
 
 func _fx_everywhere(victim: int, frozen: bool) -> void:
-	_fx.rpc(victim, frozen)
+	if BotPeers.is_online():
+		_fx.rpc(victim, frozen)
 	_fx_local(victim, frozen)
 
 #endregion
@@ -193,14 +219,14 @@ func server_visit(visitor: int, owner_id: int) -> String:
 	if p == Phase.Id.MORNING:  # IDs are locked while the Town is still waking up
 		if visitor == multiplayer.get_unique_id():
 			id_locked.emit()
-		else:
+		elif not BotPeers.is_bot(visitor):
 			_id_locked_rpc.rpc_id(visitor)
 		return "locked"
 	var at_home := presence.state_of(owner_id) == PresenceRules.State.HOME
 	var nm := PlayerNames.of(owner_id)
 	if visitor == multiplayer.get_unique_id():
 		id_card.emit(owner_id, nm, str(house.name), at_home)
-	else:
+	elif not BotPeers.is_bot(visitor):
 		_id_card_rpc.rpc_id(visitor, owner_id, nm, str(house.name), at_home)
 	return "card"
 
@@ -211,7 +237,7 @@ func server_visit(visitor: int, owner_id: int) -> String:
 func _send_to(peer: int, remote: Callable, value: Variant) -> void:
 	if peer == multiplayer.get_unique_id():
 		remote.call(value)
-	else:
+	elif not BotPeers.is_bot(peer):
 		remote.rpc_id(peer, value)
 
 
@@ -242,7 +268,7 @@ func _drop() -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func _reveal(victim: int, role: int) -> void:
-	executed_log.append({"victim": victim, "role": role})
+	executed_log.append({"victim": victim, "role": role, "day": match_controller.day_number})
 	executed.emit(victim, role as Roles.Id)
 
 

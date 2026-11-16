@@ -12,6 +12,36 @@ var _director: RoleDirector
 var _match: MatchController
 var _presence: PresenceManager
 var _life: LifeTracker
+var _prompts_active := false
+
+
+func _ready() -> void:
+	get_viewport().size_changed.connect(_layout)
+	_layout.call_deferred()
+
+
+func _layout() -> void:
+	if TouchControls.wanted():
+		var rect := TouchControls.role_panel_rect(get_viewport().get_visible_rect().size)
+		if _ops and _ops.results.is_empty():
+			rect.size.y = minf(rect.size.y, 220.0)
+		_box.anchor_left = 0.0
+		_box.anchor_right = 0.0
+		_box.anchor_top = 0.0
+		_box.anchor_bottom = 0.0
+		_box.offset_left = rect.position.x
+		_box.offset_right = rect.end.x
+		_box.offset_top = rect.position.y
+		_box.offset_bottom = rect.end.y
+	else:
+		_box.anchor_left = 1.0
+		_box.anchor_right = 1.0
+		_box.anchor_top = 1.0
+		_box.anchor_bottom = 1.0
+		_box.offset_left = -404.0
+		_box.offset_right = -14.0
+		_box.offset_top = -300.0
+		_box.offset_bottom = -14.0
 
 
 func bind(ops: DetectiveOps, presence: PresenceManager, director: RoleDirector,
@@ -40,21 +70,28 @@ func _refresh() -> void:
 	var night := _match.phase == Phase.Id.DETECTIVE
 	var alive := _life.my_state == LifeState.Id.ALIVE
 	_box.visible = is_det and alive and (night or not _ops.results.is_empty())
+	var prompt := get_parent().get_node_or_null("InteractionPrompt")
+	if prompt and prompt.has_method("set_suppressed"):
+		prompt.set_suppressed(_box.visible and TouchControls.wanted(), "detective_panel")
 	_apply_prompts(is_det and night)
 	var choosing := is_det and night and alive and _ops.my_tool == DetectiveTool.Id.NONE \
 		and _presence.state_of_local(me) == PresenceRules.State.HOME
 	$Panel/VBox/Buttons.visible = choosing
 	_pistol.disabled = _ops.my_pistol_used
-	_pistol.text = "Pistol (spent)" if _ops.my_pistol_used else "Pistol (1 shot per match)"
+	_pistol.text = "SPENT" if _ops.my_pistol_used else "PISTOL"
 	if is_det and night and _ops.my_tool != DetectiveTool.Id.NONE:
-		_status.text = "Tonight: %s. Visit a house and press E." % DetectiveTool.label(_ops.my_tool)
+		var key := "USE" if TouchControls.wanted() else InputBindings.key_label("interact")
+		_status.text = "Tonight: %s. Visit a house and press %s." % [DetectiveTool.label(_ops.my_tool), key]
 	elif is_det and night:
-		_status.text = "Choose a tool before leaving home."
+		_status.text = "Choose a tool before leaving home. The pistol has one shot per match."
 	else:
 		_status.text = "Detective notes"
+	_layout()
 
 
 func _apply_prompts(active: bool) -> void:
+	if not active and not _prompts_active:
+		return
 	for h in get_tree().get_nodes_in_group("houses"):
 		var owner_id := _presence.owner_of(h)
 		if active and _ops.my_tool != DetectiveTool.Id.NONE and owner_id != 0 and owner_id != multiplayer.get_unique_id():
@@ -62,10 +99,15 @@ func _apply_prompts(active: bool) -> void:
 			h.set_custom_prompt("%s %s" % [verb, _name(owner_id)])
 		elif active or h.owner_name != "":
 			h.set_custom_prompt("")
+	_prompts_active = active
+	var player := get_parent().get_node_or_null("Players/%d" % multiplayer.get_unique_id()) as Player
+	if player:
+		player.refresh_prompt()
 
 
 func _on_result(target: int, role: Roles.Id) -> void:
 	_add("ID check: %s is %s." % [_name(target), Roles.label(role)])
+	_layout()
 
 
 func _add(text: String) -> void:

@@ -49,7 +49,9 @@ func _server(net: Node) -> void:
 	var maf: int = peers[0]
 	var cit: int = peers[1]
 	rd._roles = {1: Roles.Id.DETECTIVE, maf: Roles.Id.MAFIA, cit: Roles.Id.CITIZEN}  # test override
+	rd._receive_role(Roles.Id.DETECTIVE, [])
 	rd.sync_to(maf); rd.sync_to(cit)
+	var hud := _s("PhaseHud")
 	var results: Array = []
 	dops.investigation_result.connect(func(t, r): results.append([t, r]))
 	var failures: Array = []
@@ -71,17 +73,21 @@ func _server(net: Node) -> void:
 	_check("mafia phase: detective cannot choose a tool", not dops.server_choose(1, DetectiveTool.Id.BRIEFCASE))
 	_check("mafia phase: detective cannot act", not dops.server_act(1, maf))
 	await go.call([Phase.Id.DETECTIVE])
+	_check("Detective sees choose-tool step", hud.get_node("%PhaseSub").text == "1/4 Choose a tool at home")
 	_check("detective phase: mafia cannot attack", not mops.server_attack(maf))
 	_check("detective phase: mafia cannot set target", not mops.server_set_target(maf, cit))
 	_check("cannot leave home without a tool", not pm.server_request_exit(1))
 	_check("cannot choose 'none'", not dops.server_choose(1, DetectiveTool.Id.NONE))
 	_check("non-detective cannot choose", not dops.server_choose(cit, DetectiveTool.Id.BRIEFCASE))
 	_check("choose briefcase", dops.server_choose(1, DetectiveTool.Id.BRIEFCASE) and dops.my_tool == DetectiveTool.Id.BRIEFCASE)
+	_check("Detective sees leave-home step", hud.get_node("%PhaseSub").text == "2/4 Go outside")
 	_check("tool is locked for the night", not dops.server_choose(1, DetectiveTool.Id.PISTOL))
 	_check("may leave with a tool", pm.server_request_exit(1))
+	_check("Detective sees visit-house step", hud.get_node("%PhaseSub").text == "3/4 Use your tool at a house")
 	_check("cannot act on self / unknown / far", not dops.server_act(1, 1) and not dops.server_act(1, 999) and not dops.server_act(1, maf))
 	to_door.call(maf)
 	_check("briefcase: investigate the mafia", dops.server_act(1, maf))
+	_check("Detective sees confirmed completion", dops.my_action_done and hud.get_node("%PhaseSub").text == "4/4 Return home and rest")
 	_check("result is the TRUE role (Mafia)", results.size() == 1 and results[0] == [maf, Roles.Id.MAFIA] and dops.results[maf] == Roles.Id.MAFIA)
 	to_door.call(cit)
 	_check("one action per night", not dops.server_act(1, cit))
@@ -89,6 +95,7 @@ func _server(net: Node) -> void:
 	# Night 2: the pistol.
 	await go.call(NEXT_NIGHT)
 	_check("sent home at death resolution, tool reset", pm.state_of(1) == PresenceRules.State.HOME and dops.my_tool == DetectiveTool.Id.NONE)
+	_check("Detective step resets next night", not dops.my_action_done and hud.get_node("%PhaseSub").text == "1/4 Choose a tool at home")
 	_check("choose pistol", dops.server_choose(1, DetectiveTool.Id.PISTOL))
 	pm.server_request_exit(1)
 	to_door.call(cit)

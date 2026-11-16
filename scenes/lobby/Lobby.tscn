@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/lobby.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/MenuBackdrop.tscn" id="2"]
@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icon_search.png" id="10"]
 [ext_resource type="PackedScene" path="res://scenes/ui/PlayerChip.tscn" id="11"]
 [ext_resource type="Texture2D" path="res://assets/ui/icon_volume.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/ui/bg_noir_office.png" id="13"]
 
 [node name="Lobby" type="Control"]
 layout_mode = 3
@@ -26,6 +27,16 @@ chip_scene = ExtResource("11")
 [node name="Backdrop" parent="." instance=ExtResource("2")]
 layout_mode = 1
 
+[node name="OfficeBackdrop" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("13")
+expand_mode = 1
+stretch_mode = 6
+
 [node name="Dim" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -34,7 +45,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.05, 0.02, 0.15, 0.55)
+color = Color(0.05, 0.02, 0.15, 0.22)
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -70,7 +81,7 @@ expand_icon = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"HeaderLabel"
-text = "PLAY"
+text = "Find a Game"
 horizontal_alignment = 1
 
 [node name="FriendsButton" type="Button" parent="Margin/VBox/Top"]
@@ -157,11 +168,12 @@ text = "Host a game or join a friend to fill the room."
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="OptionsRow" type="HBoxContainer" parent="Margin/VBox/Main/RoomCard/VBox"]
+[node name="OptionsRow" type="GridContainer" parent="Margin/VBox/Main/RoomCard/VBox"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 10
+columns = 6
 
 [node name="MinLabel" type="Label" parent="Margin/VBox/Main/RoomCard/VBox/OptionsRow"]
 layout_mode = 2
@@ -226,6 +238,7 @@ clip_text = true
 
 [node name="MicButton" type="Button" parent="Margin/VBox/Main/RoomCard/VBox/VoiceRow"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 0)
 layout_mode = 2
 theme_type_variation = &"IconButton"
 theme_override_font_sizes/font_size = 18
@@ -234,11 +247,11 @@ text = "Mic ON"
 [node name="StartButton" type="Button" parent="Margin/VBox/Main/RoomCard/VBox"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 76)
+custom_minimum_size = Vector2(280, 76)
 layout_mode = 2
 theme_type_variation = &"SuccessButton"
 theme_override_constants/icon_max_width = 36
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 26
 text = "ENTER TOWN"
 icon = ExtResource("7")
 expand_icon = true
@@ -264,7 +277,7 @@ text = "Host a game"
 [node name="HostInfo" type="Label" parent="Margin/VBox/Main/Tabs/Friends"]
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
-text = "Friends type this address to join you (same network, VPN or forwarded port 7777):"
+text = "Direct games need the same LAN, a VPN, or UDP 7777 forwarding. For friends in other regions, use Host Online in the Online lobbies tab:"
 autowrap_mode = 3
 
 [node name="AddrRow" type="HBoxContainer" parent="Margin/VBox/Main/Tabs/Friends"]
@@ -339,7 +352,7 @@ metadata/_tab_index = 1
 [node name="OnlineInfo" type="Label" parent="Margin/VBox/Main/Tabs/Online"]
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
-text = "Public games from players online right now. Needs an online account (Guest or Epic)."
+text = "Host or join across regions with Epic P2P. Sign in as Guest or Epic; no port forwarding needed."
 autowrap_mode = 3
 
 [node name="EosConnectButton" type="Button" parent="Margin/VBox/Main/Tabs/Online"]
@@ -350,21 +363,21 @@ layout_mode = 2
 theme_type_variation = &"SecondaryButton"
 text = "Connect to Epic"
 
-[node name="AdvertiseEdit" type="LineEdit" parent="Margin/VBox/Main/Tabs/Online"]
+[node name="RoomNameEdit" type="LineEdit" parent="Margin/VBox/Main/Tabs/Online"]
 unique_name_in_owner = true
-visible = false
 layout_mode = 2
-placeholder_text = "Address players should connect to"
+custom_minimum_size = Vector2(0, 48)
+max_length = 28
+placeholder_text = "Room name, e.g. The Black Rose"
 
 [node name="EosCreateButton" type="Button" parent="Margin/VBox/Main/Tabs/Online"]
 unique_name_in_owner = true
-visible = false
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 disabled = true
 theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 22
-text = "Host online lobby"
+text = "HOST ONLINE"
 
 [node name="EosRefreshButton" type="Button" parent="Margin/VBox/Main/Tabs/Online"]
 unique_name_in_owner = true

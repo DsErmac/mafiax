@@ -1,7 +1,7 @@
 class_name Player
 extends CharacterBody2D
 ## Top-down player. Movement is only read when `is_local` is true so the same scene serves
-## remote players too. Each player gets a colour (0-9) from their roster position.
+## remote players too. Appearance ids map to five adult noir character looks.
 
 signal prompt_changed(text: String)
 signal target_changed(target: Interactable)
@@ -16,6 +16,7 @@ signal moved(pos: Vector2)
 @onready var _camera: Camera2D = $Camera2D
 @onready var _interaction_area: Area2D = $InteractionArea
 @onready var _name_label: Label = $NameLabel
+@onready var _title_label: Label = $TitleLabel
 @onready var _sprite: Sprite2D = $Sprite2D
 @onready var _dust: CPUParticles2D = $Dust
 @onready var _light: PointLight2D = $Light
@@ -24,10 +25,15 @@ signal moved(pos: Vector2)
 var presence: PresenceRules.State = PresenceRules.State.OUTSIDE
 ## Frozen by the server (e.g. while attacking).
 var locked := false
+var ui_blocked := false
+## The local ghost stays in place while its camera follows another player.
+var spectating := false
 ## Dead and watching: no collision, no interaction, seen only by other ghosts.
 var is_ghost := false
 ## Server said this peer may currently see this player (remote players only).
 var seen := true
+## Set only after the server sends an explicit visibility decision for this peer.
+var visibility_known := false
 var _send_accum := 0.0
 var _last_sent := Vector2.INF
 var _nearby: Array[Interactable] = []
@@ -58,11 +64,20 @@ func _ready() -> void:
 
 func set_color(i: int) -> void:
 	color_index = i
-	_sprite.texture = load("res://assets/sprites/char_%d.png" % (i % 10))
+	_sprite.texture = load("res://assets/sprites/char_%d.png" % (i % 5))
+
+
+func set_profile(title_id: int, accent_id: int) -> void:
+	var public_title := ProfileCosmetics.title(title_id)
+	_title_label.text = public_title
+	_title_label.visible = not public_title.is_empty() and _name_label.visible
+	_title_label.add_theme_color_override("font_color", ProfileCosmetics.accent_color(accent_id))
+	_name_label.add_theme_color_override("font_color", ProfileCosmetics.accent_color(accent_id).lightened(0.34))
+	_speak_icon.position.y = -94.0 if _title_label.visible else -74.0
 
 
 func _physics_process(delta: float) -> void:
-	if is_local and presence == PresenceRules.State.OUTSIDE and not locked:
+	if is_local and presence == PresenceRules.State.OUTSIDE and not locked and not ui_blocked and not spectating:
 		var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		velocity = dir * speed
 		move_and_slide()
@@ -81,12 +96,12 @@ func _animate(delta: float) -> void:
 	var moving := step.length() > 0.4 and presence == PresenceRules.State.OUTSIDE and not locked
 	if moving:
 		_anim_t += delta * 9.0
-		_sprite.frame = int(_anim_t) % 4
+		_sprite.frame = 2 + int(_anim_t) % 4
 		if absf(step.x) > 0.2:
 			_sprite.flip_h = step.x < 0.0
 	else:
-		_sprite.frame = 0
-		_anim_t = 0.0
+		_anim_t += delta * 2.0
+		_sprite.frame = int(_anim_t) % 2
 	_dust.emitting = moving and not is_ghost
 	if moving and is_local and not is_ghost:
 		_step_t -= delta
@@ -98,7 +113,7 @@ func _animate(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_local or locked or is_ghost or not event.is_action_pressed("interact"):
+	if not is_local or locked or ui_blocked or spectating or is_ghost or not event.is_action_pressed("interact"):
 		return
 	if presence != PresenceRules.State.OUTSIDE:
 		exit_requested.emit()
@@ -109,14 +124,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_area_entered(area: Area2D) -> void:
-	if area is Interactable:
+	if presence == PresenceRules.State.OUTSIDE and area is Interactable:
 		_nearby.append(area)
 		_emit_prompt()
 
 
 func _on_area_exited(area: Area2D) -> void:
 	_nearby.erase(area)
-	_emit_prompt()
+	if presence == PresenceRules.State.OUTSIDE:
+		_emit_prompt()
 
 
 func _closest() -> Interactable:
@@ -136,6 +152,11 @@ func _emit_prompt() -> void:
 		_target = t
 		target_changed.emit(t)
 	prompt_changed.emit("" if t == null else "[E] " + t.prompt_text)
+
+
+func refresh_prompt() -> void:
+	if is_local and presence == PresenceRules.State.OUTSIDE:
+		_emit_prompt()
 
 
 ## Called on every peer when the server moves a player in or out of a building.
@@ -175,6 +196,7 @@ func refresh_visibility() -> void:
 func set_attack_fx(silhouette: bool, animating: bool, freeze: bool) -> void:
 	_sprite.modulate = Color.BLACK if silhouette else Color.WHITE
 	_name_label.visible = not silhouette
+	_title_label.visible = not silhouette and not _title_label.text.is_empty()
 	locked = freeze
 	if animating:
 		$AnimationPlayer.play("attack")

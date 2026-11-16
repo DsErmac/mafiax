@@ -4,7 +4,7 @@ extends RefCounted
 ## Mafia are at least as many as the living Town (parity). If both happen at once
 ## (nobody left alive) the Town is credited, since no Mafia remains.
 
-enum Winner { NONE, TOWN, MAFIA }
+enum Winner { NONE, TOWN, MAFIA, JESTER }
 
 
 ## `roles`: peer -> Roles.Id of every participant; `alive`: peers still Alive.
@@ -31,4 +31,5 @@ static func label(w: Winner) -> String:
 	match w:
 		Winner.TOWN: return "The Town wins!"
 		Winner.MAFIA: return "The Mafia wins!"
+		Winner.JESTER: return "The Jester wins! They tricked the Town into hanging them."
 	return "The match ended early."

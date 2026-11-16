@@ -1,0 +1,163 @@
+{
+  "date": "2026-10-30",
+  "method": "built-in image_gen",
+  "assets": [
+    {
+      "name": "mafia",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-b720ad71-70a1-4db7-8a11-059b526bd412.png",
+      "prompt": "Use case: stylized-concept. Asset type: square role portrait for MafiaX, a polished 2D social deduction game. Generate a brand-new finished portrait of THE MAFIA: a charismatic suspicious adult gangster in a black fedora and tailored dark suit, burgundy tie, face partly in shadow, sly restrained smile. Chest-up centered composition, entire hat inside frame, large readable silhouette. Art direction for the whole game: richly painted 2D noir cartoon, expressive stylized proportions, clean ink contours, subtle paper grain, elegant 1930s crime mystery atmosphere, midnight navy and charcoal, burgundy, antique gold and ivory, warm amber rim lighting, cool shadows. Moody yet approachable, suitable for a multiplayer game, no gore, no gun pointed at viewer. Background is simple smoky burgundy with subtle art deco rays, edge-to-edge square illustration. No frame, no lettering, no logos, no watermark. This must be production art, not a mockup or a collage."
+    },
+    {
+      "name": "detective",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-8d08ba7e-5d09-463c-a479-eee999de28f6.png",
+      "prompt": "Use case: stylized-concept. Create a NEW square production role portrait for MafiaX. The reference is STYLE ONLY: match its richly painted 2D noir illustration, clean ink contours, subtle paper grain, dramatic warm amber rim light and cool shadows, antique gold/ivory/charcoal/burgundy palette, elegant 1930s crime mystery atmosphere. New subject: THE DETECTIVE: observant adult woman private investigator in a worn tan trenchcoat and brown fedora, holding a small magnifying glass beside her chest, alert thoughtful expression; smoky desaturated teal background. Centered chest-up portrait, face large and legible as a small game icon, keep headwear fully within frame with breathing room above. Different person and silhouette from reference. Restrained expressive cartoon stylization, polished and approachable. Background edge-to-edge with subtle art deco rays. No border, no text, no logos, no watermark, no collage."
+    },
+    {
+      "name": "citizen",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-432c8ef4-4347-469f-9c8c-36ee72cb5a7b.png",
+      "prompt": "Use case: stylized-concept. Create a NEW square production role portrait for MafiaX. The reference is STYLE ONLY: match its richly painted 2D noir illustration, clean ink contours, subtle paper grain, dramatic warm amber rim light and cool shadows, antique gold/ivory/charcoal/burgundy palette, elegant 1930s crime mystery atmosphere. New subject: THE CITIZEN: earnest adult neighborhood shopkeeper with round spectacles, rolled sleeves, ivory shirt, charcoal waistcoat, quietly wary but kind expression, folded newspaper held at chest without readable print; smoky warm slate-blue background. Centered chest-up portrait, face large and legible as a small game icon, keep headwear fully within frame with breathing room above. Different person and silhouette from reference. Restrained expressive cartoon stylization, polished and approachable. Background edge-to-edge with subtle art deco rays. No border, no text, no logos, no watermark, no collage."
+    },
+    {
+      "name": "doctor",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-141cc82a-4277-43be-8c85-9ff741b5d46f.png",
+      "prompt": "Use case: stylized-concept. Create a NEW square production role portrait for MafiaX. The reference is STYLE ONLY: match its richly painted 2D noir illustration, clean ink contours, subtle paper grain, dramatic warm amber rim light and cool shadows, antique gold/ivory/charcoal/burgundy palette, elegant 1930s crime mystery atmosphere. New subject: THE DOCTOR: compassionate adult Black woman physician in an ivory medical coat over period formal clothing, stethoscope and vintage leather medical bag partly visible, confident calm expression; smoky deep muted emerald background. Centered chest-up portrait, face large and legible as a small game icon, keep headwear fully within frame with breathing room above. Different person and silhouette from reference. Restrained expressive cartoon stylization, polished and approachable. Background edge-to-edge with subtle art deco rays. No border, no text, no logos, no watermark, no collage."
+    },
+    {
+      "name": "jester",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-15e786e1-7c9f-469a-b3f1-af74d7ac77a5.png",
+      "prompt": "Use case: stylized-concept. Create a NEW square production role portrait for MafiaX. The reference is STYLE ONLY: match its richly painted 2D noir illustration, clean ink contours, subtle paper grain, dramatic warm amber rim light and cool shadows, antique gold/ivory/charcoal/burgundy palette, elegant 1930s crime mystery atmosphere. New subject: THE JESTER: cunning adult theatrical trickster in a burgundy and dark violet vintage harlequin costume with a small two-point jester cap, sly mischievous grin and expressive eyebrows, holding a small ivory theatrical mask at chest; smoky plum background. Centered chest-up portrait, face large and legible as a small game icon, keep headwear fully within frame with breathing room above. Different person and silhouette from reference. Restrained expressive cartoon stylization, polished and approachable. Background edge-to-edge with subtle art deco rays. No border, no text, no logos, no watermark, no collage."
+    },
+    {
+      "name": "menu_noir",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-9b190645-296c-4550-bb73-466aef79e9c3.png",
+      "prompt": "A finished widescreen 16:9 background illustration for the main menu of MafiaX. Rainy cobblestone street in a small 1930s town at midnight, tall old brick tenements, a discreet speakeasy entrance, warm amber streetlamps, mist, distant clocktower, dark parked period automobile. Richly painted 2D noir game art matching the reference's ink contours, textured charcoal shadows, burgundy and antique gold accents. Strong atmospheric depth. Buildings and light pool mainly at right and lower edges; LEFT HALF dark quiet negative space for readable menu controls, no people in foreground. Elegant cinematic composition. No text, signage lettering, title, UI, watermark or collage. Edge-to-edge finished illustration."
+    },
+    {
+      "name": "logo_noir",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-d4b87b6a-caa2-4e1a-861c-63cf46642a8e.png",
+      "prompt": "A finished transparent-background game logo reading exactly 'MAFIAX'. Elegant 1930s art deco crime mystery wordmark, large ivory letters with antique gold bevel and a dark charcoal extruded shadow, the final X in deep burgundy red, subtle fedora silhouette integrated above the M. Wide horizontal centered composition, generous transparent padding around whole silhouette, crisp legible lettering. Richly inked painted 2D noir finish matching the reference. No extra words, no scene or panel behind it, no watermark. True transparent background."
+    },
+    {
+      "name": "button_noir",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-8f148908-c9fa-4829-b94a-07f24001a642.png",
+      "prompt": "A single finished wide horizontal blank game UI button for MafiaX, about 5:1 aspect ratio, on genuinely transparent background. Rich burgundy inset enamel surface, thin antique brass art deco border, bevel with warm amber highlight and soft dark extrusion beneath. Symmetric small deco corner ornaments, large uninterrupted dark burgundy center for live text rendered later by Godot. Noir 1930s crime game atmosphere matching reference, premium restrained detail, clearly clickable silhouette. One button only, no text, icons, letters, multiple states or mockup. Entire button fully inside image with transparent margin."
+    },
+    {
+      "name": "player_noir_sheet",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-12a8062f-51ac-4855-a0ee-a11459dcbfe2.png",
+      "prompt": "Production 2D game sprite sheet for MafiaX in the reference's painted noir cartoon style. ONE horizontal row of EXACTLY FOUR equal-size cells, no other rows. The same small full-body adult gangster character, black fedora, charcoal suit, burgundy tie, ivory shirt, warm subtle rim light, front-facing with slight top-down view, stylized large head and readable compact silhouette. Frame 1 standing, frame 2 walking left foot forward, frame 3 standing, frame 4 walking right foot forward. Consistent character size and baseline, all feet/hats within each cell, no overlap across cells, equal spacing. Clean dark ink outline, simple shading readable as a tiny gameplay sprite. True transparent background across entire sheet, no shadows extending outside cells, no text, borders, guides, weapons, labels or watermark. Very wide horizontal 4:1 canvas."
+    },
+    {
+      "name": "icons_atlas",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-2b680402-923b-4f16-8829-1942c43b49e4.png",
+      "prompt": "6x6 transparent atlas of 36 antique brass, ivory and oxblood 1930s Mafia noir UI pictograms, precisely gridded for slicing into 64px icons."
+    },
+    {
+      "name": "avatar_atlas",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-b83e0de9-218f-4eb3-8918-f5b675a6c1e2.png",
+      "prompt": "5x2 atlas of ten diverse 1930s noir player avatar portraits, each centered with the same dark sepia painted style."
+    },
+    {
+      "name": "character_detective",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-d487b5c7-173a-44c0-b80f-a8d0af60800f.png",
+      "prompt": "Four-frame transparent walk sheet of female detective in tan trench coat, matching the mafia character sheet."
+    },
+    {
+      "name": "character_singer",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-b0107d70-4ae1-4ac0-92d0-530af91a562e.png",
+      "prompt": "Four-frame transparent walk sheet of Black jazz singer in burgundy dress, matching the mafia character sheet."
+    },
+    {
+      "name": "character_bartender",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-45f52025-2155-47a0-8f7b-8d1f6b6bde54.png",
+      "prompt": "Four-frame transparent walk sheet of Black speakeasy bartender, matching the mafia character sheet."
+    },
+    {
+      "name": "character_doctor",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-94f04073-9ad7-4e98-85a8-e58725bced86.png",
+      "prompt": "Four-frame transparent walk sheet of South Asian woman doctor, matching the mafia character sheet."
+    },
+    {
+      "name": "character_driver",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-599bf4ed-2fe8-404f-af64-cd74d25221ad.png",
+      "prompt": "Four-frame transparent walk sheet of Latino taxi driver, matching the mafia character sheet."
+    },
+    {
+      "name": "character_socialite",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-a4f29e3d-6839-4f1e-8d65-4a7cd077beff.png",
+      "prompt": "Four-frame transparent walk sheet of older woman socialite, matching the mafia character sheet."
+    },
+    {
+      "name": "character_reporter",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-9423463f-4e4b-4b6a-8fa0-56edeea40d3b.png",
+      "prompt": "Four-frame transparent walk sheet of young woman reporter, matching the mafia character sheet."
+    },
+    {
+      "name": "character_boss",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-e9a912a6-dd50-4c9f-abd3-8a0b0324fa52.png",
+      "prompt": "Four-frame transparent walk sheet of older mob boss, matching the mafia character sheet."
+    },
+    {
+      "name": "character_gambler",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-d1ca9e05-6037-4553-a9c0-8578a0cfcec8.png",
+      "prompt": "Four-frame transparent walk sheet of East Asian casino gambler, matching the mafia character sheet."
+    },
+    {
+      "name": "town_houses",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-971780cf-56ca-47a1-8c97-df0f1ee2a832.png",
+      "prompt": "5x2 transparent atlas of ten distinct rain-darkened 1930s town buildings in matching elevated 3/4 noir style."
+    },
+    {
+      "name": "town_props",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-3cf14fff-a75a-411f-96fe-217369d0f129.png",
+      "prompt": "4x3 transparent atlas of twelve 1930s noir street props including lamp, bench, trees, fountain, gallows and hideout."
+    },
+    {
+      "name": "town_ground",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-e2a94ca3-ca65-41ba-8f9b-61d77965f95f.png",
+      "prompt": "2x2 atlas of wet dark grass, cobblestone, art deco plaza and compacted earth top-down ground textures."
+    },
+    {
+      "name": "app_icon_noir",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-d40811e0-7537-4fd4-ac42-f95f0671f547.png",
+      "prompt": "Square Mafia noir app icon with fedora, sealed dossier and antique brass art deco frame."
+    },
+    {
+      "name": "boot_splash_noir",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-1588c09e-c89e-4fd0-be88-0cd28520a6da.png",
+      "prompt": "16:9 cinematic boot splash using the exact generated MafiaX wordmark over a rain-soaked 1930s street."
+    },
+    {
+      "name": "ui_misc_atlas",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-e0bd7e5e-4592-47bd-839a-62c098fab17f.png",
+      "prompt": "3x2 transparent atlas of achievement badges, slider knob, spinner, copy pictogram and decorative star."
+    },
+    {
+      "name": "town_trapdoor",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-7e5d95e9-1fbe-49b2-9f77-261352bee096.png",
+      "prompt": "Single transparent old dark wooden gallows trapdoor hatch, very wide 4:1 shape, charcoal planks and antique brass hinges, 1930s Mafia noir style."
+    },
+    {
+      "name": "town_house_glow",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-83e5a8d0-adf1-4283-82a9-039b777cd4d8.png",
+      "prompt": "Single square transparent additive house glow overlay with two warm amber window lights and soft feathered radiance for 128x128 1930s noir houses."
+    },
+    {
+      "name": "vfx_atlas",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-a411d358-821e-4df5-835f-0c07883c49ab.png",
+      "prompt": "Transparent 2x2 atlas of Mafia noir particle textures: antique brass and burgundy confetti strip, ivory spark dot, amber gaslamp light halo, and soft charcoal mist puff."
+    },
+    {
+      "name": "vignette_noir",
+      "source": "/home/sardorbekkmv/.codex/generated_images/01a1885a-dfba-7512-aa5f-2023c082bdfd/exec-6f90e2ba-c64d-4fd2-b661-3fa9d9854226.png",
+      "prompt": "Transparent widescreen cinematic noir vignette with center fully clear and smoky charcoal-sepia corners for readable overlay text."
+    },
+    {
+      "name": "night_room_noir",
+      "generated_date": "2026-11-09",
+      "source": "art/noir_sources/night_room_noir.png",
+      "installed": "assets/ui/bg_night_room.png",
+      "prompt": "Empty 1930s bedroom interior for a nighttime role view, matching MafiaX's richly painted noir houses: charcoal ink contours, subtle grain, rain teal shadows, warm amber lamp light, oxblood details, rain-streaked town window, armchair, table, lamp, coat rack and bed edge. Wide 16:9 room with a dark central area for Godot UI; no people, words or baked-in labels."
+    }
+  ]
+}

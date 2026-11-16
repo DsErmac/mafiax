@@ -10,7 +10,7 @@ Godot 4.7.2 (GL Compatibility), GDScript. Gameplay networking: ENet (see NETWORK
 - `town/Town` - ground, roads, 10 `House`, `Fountain`, `Gallows`, `Hideout`, `Players` container and all game nodes below.
 - `player/Player` - CharacterBody2D, Sprite2D, CollisionShape2D, Camera2D, InteractionArea, NameLabel, AnimationPlayer (attack).
 - `environment/House, Fountain, Gallows, Hideout` - placeholder art (gradient textures / polygons).
-- `ui/` - PhaseHud, InteractionPrompt, MafiaChatPanel, DetectivePanel, DayChatPanel, VotingPanel, LastSentencePanel, MorningReportPanel, GameOverPanel.
+- `ui/` - PhaseHud, InteractionPrompt, MafiaChatPanel, DetectivePanel, DayChatPanel, VotingPanel, LastSentencePanel, MorningReportPanel, CasebookPanel (private notes plus a public-event recap tab), SpectatorPanel (local ghost camera over server-visible players), GameOverPanel.
 
 ## Autoloads (in load order)
 - `GameSettings`, `Audio`, `SceneLoader`, `Notifier` (global toasts) - docs/ASSETS.md.

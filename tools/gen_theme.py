@@ -1,5 +1,7 @@
-"""Writes resources/ui/mafiax_theme.tres (chunky 'cartoon game' UI theme)."""
+"""Writes the MafiaX Speakeasy Noir UI theme and its subdued variants."""
+import colorsys
 import os
+import sys
 
 INK = "#1a1033"
 PANEL = "#2b2065"
@@ -15,19 +17,72 @@ BTN = {
     "ghost": ("#3b2f8a", "#2a2068"),
 }
 
+# ---------------------------------------------------------------- style palettes
+# Every purple-family hex above is hue/saturation-shifted; gold-family hexes are shifted to the accent.
+# name: (label, body hue 0..360, body saturation scale, accent hue or None, accent saturation scale)
+STYLES = {
+    "classic": ("Speakeasy Noir", None, 1.0, None, 1.0),
+    "noir": ("Slate Noir", 250, 0.10, 0, 0.0),
+    "bloodmoon": ("Blood Moon", 350, 1.0, 22, 1.0),
+    "ocean": ("Deep Ocean", 205, 1.0, 175, 0.7),
+    "emerald": ("Emerald Casino", 150, 0.95, 45, 1.0),
+    "sunset": ("Neon Sunset", 305, 1.0, 20, 1.0),
+}
+STYLE = os.environ.get("STYLE", "classic")
+BODY = {"#1a1033", "#2b2065", "#150d36", "#3b2f8a", "#4a3aa8", "#5b4bd6", "#3b2fa0", "#2a2068", "#1f1750",
+        "#6a5ad8", "#5547b8", "#8a7af0", "#8a82c8", "#b8b0f0", "#2a2450"}
+ACCENT = {"#ffc933", "#d9922b", "#ffe27a", "#ffd54a", "#3a2a0a"}
+
+
+def remap(h):
+    if STYLE in STYLES:
+        noir = {
+            "#1a1033": "#0c0c10", "#2b2065": "#211a1d", "#150d36": "#111013",
+            "#3b2f8a": "#35262a", "#4a3aa8": "#51313a", "#5b4bd6": "#632a38",
+            "#3b2fa0": "#3b1924", "#2a2068": "#251b20", "#1f1750": "#181419",
+            "#6a5ad8": "#80515a", "#5547b8": "#68434b", "#8a7af0": "#a27875",
+            "#8a82c8": "#b7a6a1", "#b8b0f0": "#d5c6b3", "#2a2450": "#272024",
+            "#ffc933": "#b68645", "#d9922b": "#76512d", "#ffe27a": "#d8b679",
+            "#ffd54a": "#c99b5a", "#3a2a0a": "#332419", "#3aa0ff": "#5e7780",
+            "#1f6fc4": "#344c56", "#47d16c": "#547b62", "#2a9c4a": "#345642",
+            "#ff4f5e": "#a13a46", "#c42a3a": "#6e2530", "#6a5ad8": "#80515a",
+        }
+        base = noir.get(h.lower(), h.lower())
+        accents = {
+            "noir": {"#632a38": "#454247", "#3b1924": "#29272b", "#b68645": "#a99572"},
+            "bloodmoon": {"#632a38": "#71303b", "#3b1924": "#481921", "#b68645": "#bb8250"},
+            "ocean": {"#632a38": "#345761", "#3b1924": "#223a42", "#b68645": "#a08b61"},
+            "emerald": {"#632a38": "#3c5c4d", "#3b1924": "#263b32", "#b68645": "#ae9560"},
+            "sunset": {"#632a38": "#704251", "#3b1924": "#452a34", "#b68645": "#c08b5e"},
+        }
+        return accents.get(STYLE, {}).get(base, base)
+    _, bh, bs, ah, as_ = STYLES[STYLE]
+    h = h.lower()
+    if h in BODY and bh is not None:
+        target, sat = bh, bs
+    elif h in ACCENT and ah is not None:
+        target, sat = ah, as_
+    else:
+        return h
+    r, g, b = (int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    hh, ll, ss = colorsys.rgb_to_hls(r, g, b)
+    r, g, b = colorsys.hls_to_rgb(target / 360.0, ll, min(1.0, ss * sat))
+    return "#%02x%02x%02x" % (round(r * 255), round(g * 255), round(b * 255))
+
+
 out = []
 sub = []
 n = [0]
 
 
 def col(h, a=1.0):
-    h = h.lstrip("#")
+    h = remap("#" + h.lstrip("#")).lstrip("#")
     r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
     return f"Color({r:.3f}, {g:.3f}, {b:.3f}, {a})"
 
 
 def lighten(h, f):
-    h = h.lstrip("#")
+    h = remap("#" + h.lstrip("#")).lstrip("#")
     c = [int(h[i:i + 2], 16) for i in (0, 2, 4)]
     return "#%02x%02x%02x" % tuple(min(255, int(v + (255 - v) * f)) for v in c)
 
@@ -276,10 +331,16 @@ def main():
         elif kind == "font_size":
             body.append(f"{t}/font_sizes/{name} = {value}")
     os.makedirs("resources/ui", exist_ok=True)
-    with open("resources/ui/mafiax_theme.tres", "w") as f:
+    path = "resources/ui/mafiax_theme.tres" if STYLE == "classic" else f"resources/ui/theme_{STYLE}.tres"
+    with open(path, "w") as f:
         f.write("\n".join(head) + "\n" + "\n".join(sub) + "\n" + "\n".join(body) + "\n")
-    print("wrote resources/ui/mafiax_theme.tres with", len(sub), "styleboxes")
+    print("wrote", path, "with", len(sub), "styleboxes")
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "all":
+        import subprocess
+        for k in STYLES:
+            subprocess.run([sys.executable, __file__], env={**os.environ, "STYLE": k}, check=True)
+    else:
+        main()

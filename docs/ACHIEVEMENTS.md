@@ -1,6 +1,6 @@
 # Achievements
 
-19 achievements (`scripts/core/achievement_defs.gd`), counted from what the local player experiences (`scripts/game/achievement_hooks.gd`, plus chat, voice and friends hooks). Progress is saved in `user://progress_<profile>.cfg` - one profile for guest/offline ("local"), one per Epic account. A gold toast appears when one unlocks and the Trophies window (main menu) shows progress bars, points, and hides the details of the two secret ones.
+29 achievements (`scripts/core/achievement_defs.gd`), counted from what the local player experiences (`scripts/game/achievement_hooks.gd`, plus chat, voice and friends hooks). Progress is saved in `user://progress_<profile>.cfg` - one profile for guest/offline ("local"), one per Epic account. A gold toast appears when one unlocks and the Trophies window (main menu) shows progress bars, points, and hides the details of the two secret ones.
 
 | id | needs |
 |---|---|
@@ -16,6 +16,10 @@
 | chatterbox | `chat_sent` 50 |
 | loud_clear | `voice_seconds` 60 |
 | better_together | `friends_added` 1 |
+| veteran / town_hero / godfather | `matches_played` 50, `wins_town` 10, `wins_mafia` 10 |
+| chief_inspector / bloodhound | `mafia_found` 5, `mafia_caught` 10 |
+| civic_duty / social_butterfly / storyteller | `votes_cast` 100, `chat_sent` 250, `voice_seconds` 600 |
+| door_to_door / haunted (secret) | `houses_visited` 100, `ghosts` 10 |
 
 Spectators earn nothing for matches they only watched.
 

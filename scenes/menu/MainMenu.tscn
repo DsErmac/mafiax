@@ -57,86 +57,99 @@ stretch_mode = 5
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 90.0
-offset_top = 240.0
-offset_right = 490.0
-offset_bottom = 650.0
-theme_override_constants/separation = 14
+offset_top = 175.0
+offset_right = 1180.0
+offset_bottom = 505.0
+theme_override_constants/separation = 12
 
 [node name="PlayButton" type="Button" parent="Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 84)
+custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 theme_override_constants/icon_max_width = 40
 theme_override_font_sizes/font_size = 36
-text = "PLAY"
+text = "Play"
 icon = ExtResource("4")
 expand_icon = true
 
-[node name="SocialRow" type="HBoxContainer" parent="Buttons"]
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="FriendsButton" type="Button" parent="Buttons/SocialRow"]
+[node name="RoomsButton" type="Button" parent="Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"SecondaryButton"
-theme_override_constants/icon_max_width = 30
-theme_override_font_sizes/font_size = 22
-text = "Friends"
+theme_type_variation = &"GhostButton"
+theme_override_constants/icon_max_width = 34
+theme_override_font_sizes/font_size = 30
+text = "Rooms"
 icon = ExtResource("10")
 expand_icon = true
 
-[node name="AchievementsButton" type="Button" parent="Buttons/SocialRow"]
+[node name="ProfileButton" type="Button" parent="Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"SuccessButton"
-theme_override_constants/icon_max_width = 30
-theme_override_font_sizes/font_size = 22
-text = "Trophies"
-icon = ExtResource("11")
+theme_type_variation = &"GhostButton"
+theme_override_constants/icon_max_width = 34
+theme_override_font_sizes/font_size = 30
+text = "Profile"
+icon = ExtResource("8")
 expand_icon = true
 
-[node name="MoreRow" type="HBoxContainer" parent="Buttons"]
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="HowButton" type="Button" parent="Buttons/MoreRow"]
+[node name="SettingsButton" type="Button" parent="Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 58)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/icon_max_width = 28
-theme_override_font_sizes/font_size = 20
-text = "How to play"
-icon = ExtResource("5")
-expand_icon = true
-
-[node name="SettingsButton" type="Button" parent="Buttons/MoreRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 58)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/icon_max_width = 28
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"GhostButton"
+theme_override_constants/icon_max_width = 34
+theme_override_font_sizes/font_size = 30
 text = "Settings"
 icon = ExtResource("6")
 expand_icon = true
 
-[node name="QuitButton" type="Button" parent="Buttons"]
+[node name="UtilityRow" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 50)
+layout_mode = 0
+offset_left = 715.0
+offset_top = 525.0
+offset_right = 1180.0
+offset_bottom = 579.0
+theme_override_constants/separation = 8
+
+[node name="FriendsButton" type="Button" parent="UtilityRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_type_variation = &"DangerButton"
-theme_override_constants/icon_max_width = 26
-theme_override_font_sizes/font_size = 19
+size_flags_horizontal = 3
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 16
+text = "Friends"
+
+[node name="AchievementsButton" type="Button" parent="UtilityRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 16
+text = "Trophies"
+
+[node name="HowButton" type="Button" parent="UtilityRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 16
+text = "Help"
+
+[node name="QuitButton" type="Button" parent="UtilityRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 16
 text = "Quit"
-icon = ExtResource("7")
-expand_icon = true
 
 [node name="Profile" type="PanelContainer" parent="."]
 layout_mode = 1

@@ -11,7 +11,7 @@ const TIPS := [
 	"Ghosts can watch everything, but the living can never see or hear them.",
 	"Visit houses in the morning... if the ID cards aren't locked yet.",
 	"Vote for someone suspicious - but remember the Mafia are voting too.",
-	"Press E near doors, the fountain and your own house to interact.",
+	"Use the interact control near doors, the fountain and your own house.",
 ]
 
 @onready var _bar: ProgressBar = %Bar
@@ -26,7 +26,6 @@ var _tween: Tween
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_spinner.pivot_offset = _spinner.size / 2.0
 	modulate.a = 0.0
 	visible = false
 
@@ -35,9 +34,10 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_t += delta
+	_spinner.pivot_offset = _spinner.size / 2.0
 	_spinner.rotation += delta * 5.0
 	_dots.text = "Loading" + ".".repeat(int(_t * 3.0) % 4)
-	_runner.frame = int(_t * 10.0) % 4
+	_runner.frame = 2 + int(_t * 10.0) % 4
 	var span := _bar.size.x - 40.0
 	_runner.position = Vector2(_bar.global_position.x - global_position.x + 20.0 + span * (_bar.value / 100.0), _bar.global_position.y - global_position.y - 20.0)
 

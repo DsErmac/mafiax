@@ -1,4 +1,4 @@
-[gd_scene load_steps=120 format=3]
+[gd_scene load_steps=123 format=3]
 
 [ext_resource type="Script" path="res://scripts/core/town.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/environment/House.tscn" id="3"]
@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://scripts/game/position_relay.gd" id="15"]
 [ext_resource type="Script" path="res://scripts/game/mafia_ops.gd" id="16"]
 [ext_resource type="Script" path="res://scripts/game/detective_ops.gd" id="17"]
+[ext_resource type="Script" path="res://scripts/game/doctor_ops.gd" id="docops"]
 [ext_resource type="Script" path="res://scripts/game/day_ops.gd" id="19"]
 [ext_resource type="Script" path="res://scripts/game/win_judge.gd" id="28"]
 [ext_resource type="PackedScene" path="res://scenes/ui/GameOverPanel.tscn" id="29"]
@@ -46,6 +47,8 @@
 [ext_resource type="Script" path="res://scripts/game/achievement_hooks.gd" id="hooks"]
 [ext_resource type="Script" path="res://scripts/game/voice_policy.gd" id="vpol"]
 [ext_resource type="PackedScene" path="res://scenes/ui/PlayersPanel.tscn" id="plist"]
+[ext_resource type="Script" path="res://scripts/ui/casebook_panel.gd" id="casebook"]
+[ext_resource type="Script" path="res://scripts/ui/spectator_panel.gd" id="spectator"]
 [ext_resource type="Resource" path="res://resources/settings/default_match_settings.tres" id="8"]
 
 [sub_resource type="RectangleShape2D" id="b0"]
@@ -1503,6 +1506,13 @@ role_director = NodePath("../RoleDirector")
 presence = NodePath("../PresenceManager")
 life = NodePath("../LifeTracker")
 
+[node name="DoctorOps" type="Node" parent="." node_paths=PackedStringArray("match_controller", "role_director", "presence", "life")]
+script = ExtResource("docops")
+match_controller = NodePath("../MatchController")
+role_director = NodePath("../RoleDirector")
+presence = NodePath("../PresenceManager")
+life = NodePath("../LifeTracker")
+
 [node name="DetectivePanel" parent="." instance=ExtResource("18")]
 
 [node name="DayOps" type="Node" parent="." node_paths=PackedStringArray("match_controller", "role_director", "presence", "life", "relay", "gallows", "players")]
@@ -1538,6 +1548,12 @@ presence = NodePath("../PresenceManager")
 [node name="LastSentencePanel" parent="." instance=ExtResource("26")]
 
 [node name="MorningReportPanel" parent="." instance=ExtResource("27")]
+
+[node name="CasebookPanel" type="CanvasLayer" parent="."]
+script = ExtResource("casebook")
+
+[node name="SpectatorPanel" type="CanvasLayer" parent="."]
+script = ExtResource("spectator")
 
 [node name="WinJudge" type="Node" parent="." node_paths=PackedStringArray("match_controller", "role_director", "life")]
 script = ExtResource("28")

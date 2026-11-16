@@ -20,7 +20,9 @@ static func validate(n: int, settings: MatchSettings) -> String:
 		return "Need at least one Mafia"
 	if detectives < 0 or detectives > 1:
 		return "Detective count must be 0 or 1"
-	if mafia + detectives > n:
+	if settings.doctor_count < 0 or settings.doctor_count > 1 or settings.jester_count < 0 or settings.jester_count > 1:
+		return "Doctor and Jester counts must be 0 or 1"
+	if mafia + detectives + settings.doctor_count + settings.jester_count > n:
 		return "More special roles than players"
 	if mafia >= n - mafia:
 		return "Mafia would already match or outnumber the Town"
@@ -42,6 +44,10 @@ static func assign(peer_ids: Array, settings: MatchSettings, rng: RandomNumberGe
 			roles[ids[i]] = Roles.Id.MAFIA
 		elif i < mafia + settings.detective_count:
 			roles[ids[i]] = Roles.Id.DETECTIVE
+		elif i < mafia + settings.detective_count + settings.doctor_count:
+			roles[ids[i]] = Roles.Id.DOCTOR
+		elif i < mafia + settings.detective_count + settings.doctor_count + settings.jester_count:
+			roles[ids[i]] = Roles.Id.JESTER
 		else:
 			roles[ids[i]] = Roles.Id.CITIZEN
 	return roles

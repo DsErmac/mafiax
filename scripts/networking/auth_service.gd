@@ -264,17 +264,27 @@ func _notification(what: int) -> void:
 		quit_game()
 
 
-## Close the window / Quit button: leave the EOS lobby (so the game disappears from the list
-## and the voice room closes) and the game connection, then exit. Never blocks longer than 3 s.
+## Close gameplay first so EOS P2P disconnects reach the host, then leave the
+## discovery/voice lobby and release EOS. Never blocks longer than 3 s.
 func quit_game() -> void:
 	if _quitting:
 		return
 	_quitting = true
 	get_tree().create_timer(3.0).timeout.connect(func() -> void: get_tree().quit())
-	var eos := get_node_or_null("/root/EosService")
-	if eos:
-		await eos.leave_async()
 	var net := get_node_or_null("/root/Net")
 	if net:
 		net.close()
+	var eos := get_node_or_null("/root/EosService")
+	if eos:
+		await eos.leave_async()
+	if _platform_ready:
+		var runtime := get_node_or_null("/root/EOSGRuntime")
+		if runtime:
+			runtime.set_process(false)
+		# A lobby callback can resume this function inside IEOS.tick(). Let that
+		# frame finish before releasing the platform underneath the tick.
+		await get_tree().process_frame
+		EOS.Platform.PlatformInterface.release()
+		EOS.Platform.PlatformInterface.shutdown()
+		_platform_ready = false
 	get_tree().quit()

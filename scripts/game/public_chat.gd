@@ -46,11 +46,20 @@ func server_submit(sender: int, text: String) -> bool:
 	for id in match_controller.get_player_ids():
 		if id == multiplayer.get_unique_id():
 			_deliver(sender, text)
-		else:
+		elif not BotPeers.is_bot(id):
 			_deliver.rpc_id(id, sender, text)
 	return true
 
 
+func remap_peer(old_peer: int, new_peer: int) -> void:
+	if _last_sent.has(old_peer):
+		_last_sent[new_peer] = _last_sent[old_peer]
+		_last_sent.erase(old_peer)
+
+
 @rpc("authority", "call_remote", "reliable")
 func _deliver(sender: int, text: String) -> void:
+	var gs := Services.settings()
+	if gs and gs.chat_filter:
+		text = ChatFilter.clean(text)
 	message_received.emit(sender, text)

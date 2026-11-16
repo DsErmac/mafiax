@@ -7,3 +7,9 @@
 
 # exports
 /builds/
+/tmp/
+/tools/__pycache__/
+
+# Prevent accidental reintroduction of the rejected playful SVG pass.
+/assets/vector/
+/tools/gen_vector_art.py

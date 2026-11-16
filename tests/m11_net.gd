@@ -57,8 +57,10 @@ func _server(net: Node) -> void:
 	_check("day: server computes mutual hearing for the living", day[cit].hear == [1, det].duplicate() or day[cit].hear.size() == 2)
 	_check("server's own client got its policy", vs.policy_set() and vs.hear_list().size() == 2 and vs.policy_allows_speaking())
 	await go.call([Phase.Id.VOTING, Phase.Id.EXECUTION, Phase.Id.MAFIA])
-	_check("night: everyone silent while the mafia is at home", vs.hear_list().is_empty() and not vs.policy_allows_speaking())
-	pm.server_request_exit(1)
+	_check("night: mafia arrives in hideout with private voice", pm.state_of(1) == PresenceRules.State.HIDEOUT and vs.policy_allows_speaking() and vs.hear_list().is_empty())
+	_check("mafia can leave hideout", pm.server_request_exit(1))
+	await create_timer(0.4).timeout
+	_check("night: mafia outside hideout is silent", vs.hear_list().is_empty() and not vs.policy_allows_speaking())
 	(_s("Players").get_node("1") as Player).global_position = _s("Hideout").entrance_position() + Vector2(0, 20)
 	_check("mafia enters the hideout", pm.server_request_enter_hideout(1))
 	await create_timer(1.0).timeout

@@ -41,11 +41,14 @@ func _server_submit(sender: int, text: String) -> bool:
 			continue
 		if id == multiplayer.get_unique_id():
 			_deliver(sender, text)
-		else:
+		elif not BotPeers.is_bot(id):
 			_deliver.rpc_id(id, sender, text)
 	return true
 
 
 @rpc("authority", "call_remote", "reliable")
 func _deliver(sender: int, text: String) -> void:
+	var gs := Services.settings()
+	if gs and gs.chat_filter:
+		text = ChatFilter.clean(text)
 	message_received.emit(sender, text)

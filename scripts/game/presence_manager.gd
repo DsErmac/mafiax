@@ -81,6 +81,11 @@ func _on_phase_changed(new_phase: Phase.Id) -> void:
 		if life.is_ghost(id):
 			continue
 		var role := role_director.role_of(id)
+		# Start the Mafia turn where the team chooses its shared target.
+		# This also brings a Mafia player home from any leftover outdoor position.
+		if new_phase == Phase.Id.MAFIA and role == Roles.Id.MAFIA and life.is_alive(id) and _homes.has(id):
+			_set_state(id, PresenceRules.State.HIDEOUT)
+			continue
 		var out := state_of(id) == PresenceRules.State.OUTSIDE
 		var in_hideout := state_of(id) == PresenceRules.State.HIDEOUT
 		if (out and not PresenceRules.may_be_outside(new_phase, role)) \
@@ -93,7 +98,8 @@ func _on_phase_changed(new_phase: Phase.Id) -> void:
 func _assign_homes(ids: Array) -> void:
 	var sorted_ids := ids.duplicate()
 	sorted_ids.sort()
-	_set_homes.rpc(sorted_ids)
+	if BotPeers.is_online():
+		_set_homes.rpc(sorted_ids)
 	_set_homes(sorted_ids)
 
 
@@ -125,7 +131,10 @@ func _position_for(peer_id: int, state: PresenceRules.State) -> Vector2:
 func _set_state(peer_id: int, state: PresenceRules.State, outside_pos := Vector2.ZERO) -> void:
 	_state[peer_id] = state
 	var pos := outside_pos if state == PresenceRules.State.OUTSIDE else _position_for(peer_id, state)
-	_apply_presence.rpc(peer_id, state, pos)
+	if BotPeers.is_online():
+		_apply_presence.rpc(peer_id, state, pos)
+	else:
+		_apply_presence(peer_id, state, pos)
 
 
 ## Re-send state when a client's position contradicts it.
@@ -142,7 +151,10 @@ func _enforce(peer_id: int) -> void:
 			curfew_forced.emit(peer_id)
 			_set_state(peer_id, PresenceRules.State.HOME)
 	elif node.global_position.distance_to(_position_for(peer_id, st)) > 6.0:
-		_apply_presence.rpc(peer_id, st, _position_for(peer_id, st))
+		if BotPeers.is_online():
+			_apply_presence.rpc(peer_id, st, _position_for(peer_id, st))
+		else:
+			_apply_presence(peer_id, st, _position_for(peer_id, st))
 
 
 ## Server: put a player outdoors at an exact spot (e.g. the gallows).
@@ -258,6 +270,18 @@ func sync_to(peer_id: int) -> void:
 			var n := players.get_node_or_null(str(id)) as Node2D
 			pos = n.global_position if n else Vector2.ZERO
 		_apply_presence.rpc_id(peer_id, id, st, pos)
+
+
+func remap_peer(old_peer: int, new_peer: int) -> void:
+	if _homes.has(old_peer):
+		_homes[new_peer] = _homes[old_peer]
+		_homes.erase(old_peer)
+	if _state.has(old_peer):
+		_state[new_peer] = _state[old_peer]
+		_state.erase(old_peer)
+	if _known.has(old_peer):
+		_known[new_peer] = _known[old_peer]
+		_known.erase(old_peer)
 
 
 func _sorted_home_ids() -> Array:

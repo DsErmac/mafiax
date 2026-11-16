@@ -11,6 +11,8 @@ static func may_be_outside(phase: Phase.Id, role: Roles.Id) -> bool:
 			return role == Roles.Id.MAFIA
 		Phase.Id.DETECTIVE:
 			return role == Roles.Id.DETECTIVE
+		Phase.Id.DOCTOR:
+			return role == Roles.Id.DOCTOR
 		Phase.Id.DEATH_RESOLUTION:
 			return false
 		_:

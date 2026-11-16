@@ -157,10 +157,10 @@ def music(name, bpm, bars, chords, melody_fn, bass_kind="saw", drums=None, pad_k
         if arp:
             seq = [ch[(i * arp) % len(ch)] + 12 * (i % 3 // 2) for i in range(16)]
             for i, nn in enumerate(seq):
-                tr.add(t0 + i * beat / 4, tone("square", note(nn + 12), beat * 0.2, a=0.003, d=0.04, s=0.3, r=0.04), 0.07)
+                tr.add(t0 + i * beat / 4, tone("sine", note(nn + 12), beat * 0.24, a=0.008, d=0.07, s=0.2, r=0.07), 0.055)
         # melody
         for (off, nn, ln) in melody_fn(bar, ch):
-            tr.add(t0 + off * beat, tone("pulse", note(nn), ln * beat * 0.92, a=0.01, d=0.08, s=0.55, r=0.08, vib=0.004), vol_mel * 0.35)
+            tr.add(t0 + off * beat, tone("tri", note(nn), ln * beat * 0.92, a=0.025, d=0.14, s=0.42, r=0.14, vib=0.003), vol_mel * 0.35)
         # drums
         if drums:
             drums(tr, t0, beat, bar)
@@ -206,8 +206,8 @@ def menu_music():
             pos += ln
         return out
 
-    t = music("menu", 112, 16, ch, mel, "saw", drums_basic, arp=1, vol_mel=0.55)
-    t.save("music_menu", fade=0.0)
+    t = music("menu", 88, 12, ch, mel, "tri", drums_soft, pad_kind="sine", arp=1, vol_mel=0.42)
+    t.save("music_menu", fade=0.03)
 
 
 def day_music():
@@ -224,8 +224,8 @@ def day_music():
                 out.append((b + 0.5, r.choice(scale), 0.5))
         return out
 
-    t = music("day", 124, 16, ch, mel, "tri", drums_basic, arp=2, vol_mel=0.5, swing=1.0)
-    t.save("music_day")
+    t = music("day", 98, 12, ch, mel, "tri", drums_basic, pad_kind="sine", arp=2, vol_mel=0.38, swing=1.0)
+    t.save("music_day", fade=0.03)
 
 
 def night_music():
@@ -238,8 +238,8 @@ def night_music():
             return [(0.0, r.choice(scale), 1.5), (2.0, r.choice(scale), 2.0)]
         return [(1.0, r.choice(scale), 1.0)]
 
-    t = music("night", 78, 12, ch, mel, "sine", drums_soft, pad_kind="saw", vol_mel=0.4)
-    t.save("music_night")
+    t = music("night", 68, 12, ch, mel, "sine", drums_soft, pad_kind="tri", vol_mel=0.32)
+    t.save("music_night", fade=0.03)
 
 
 def vote_music():
@@ -248,8 +248,8 @@ def vote_music():
     def mel(bar, c):
         return [(0.0, 81, 0.5), (0.5, 80, 0.5), (1.0, 81, 0.5), (2.0, 84, 0.5), (3.0, 83, 1.0)] if bar % 2 == 0 else [(0.0, 76, 1.0), (2.0, 77, 1.0)]
 
-    t = music("vote", 132, 8, ch, mel, "saw", drums_tense, pad_kind="square", arp=1, vol_mel=0.45)
-    t.save("music_vote")
+    t = music("vote", 108, 8, ch, mel, "tri", drums_tense, pad_kind="tri", arp=1, vol_mel=0.40)
+    t.save("music_vote", fade=0.03)
 
 
 # --------------------------------------------------------------------------- sfx
@@ -264,10 +264,10 @@ def sfx(name, parts, dur, gain=0.85):
 
 
 def make_sfx():
-    sfx("sfx_click", [(0, tone("square", 880, 0.05, a=0.001, d=0.02, s=0.2, r=0.02), 0.5), (0, tone("sine", 440, 0.07, a=0.001, d=0.03, s=0.2, r=0.03), 0.5)], 0.1)
-    sfx("sfx_hover", [(0, tone("sine", 1200, 0.04, a=0.002, d=0.02, s=0.3, r=0.02), 0.3)], 0.06)
-    sfx("sfx_back", [(0, tone("square", 520, 0.05, a=0.001, d=0.02, s=0.3, r=0.02), 0.4), (0.05, tone("square", 390, 0.07, a=0.001, d=0.03, s=0.3, r=0.03), 0.4)], 0.14)
-    sfx("sfx_confirm", [(0, tone("square", 660, 0.07, s=0.5), 0.4), (0.07, tone("square", 880, 0.07, s=0.5), 0.4), (0.14, tone("square", 1320, 0.14, s=0.5, r=0.1), 0.4)], 0.34)
+    sfx("sfx_click", [(0, sweep(240, 130, 0.08, "sine", 0.75, 24), 0.65), (0, noise_burst(0.045, 0.25, 65, 0.25), 0.18)], 0.10, 0.55)
+    sfx("sfx_hover", [(0, tone("tri", note(76), 0.08, a=0.01, d=0.04, s=0.16, r=0.03), 0.24)], 0.09, 0.45)
+    sfx("sfx_back", [(0, tone("tri", note(67), 0.11, a=0.005, d=0.05, s=0.22, r=0.05), 0.33), (0.08, tone("tri", note(62), 0.13, a=0.005, d=0.05, s=0.18, r=0.06), 0.28)], 0.23, 0.55)
+    sfx("sfx_confirm", [(0, tone("tri", note(60), 0.21, a=0.01, d=0.1, s=0.25, r=0.1), 0.28), (0.07, tone("tri", note(64), 0.24, a=0.01, d=0.1, s=0.25, r=0.1), 0.28), (0.14, tone("sine", note(67), 0.30, a=0.01, d=0.1, s=0.22, r=0.16), 0.30)], 0.47, 0.62)
     sfx("sfx_error", [(0, tone("saw", 180, 0.14, s=0.6), 0.5), (0.16, tone("saw", 140, 0.2, s=0.6), 0.5)], 0.4)
     sfx("sfx_pop", [(0, sweep(300, 900, 0.09, "sine", 0.9, 12), 0.7)], 0.12)
     sfx("sfx_toast", [(0, tone("sine", 988, 0.09, a=0.002, s=0.4, r=0.05), 0.4), (0.09, tone("sine", 1319, 0.2, a=0.002, s=0.4, r=0.15), 0.4)], 0.32)

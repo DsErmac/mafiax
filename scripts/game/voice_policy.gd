@@ -25,7 +25,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not multiplayer.is_server():
+	if not multiplayer.is_server() or not BotPeers.is_online():
 		return
 	_tick += delta
 	if _tick < 0.2:

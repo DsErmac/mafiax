@@ -58,8 +58,10 @@ func _server(net: Node) -> void:
 	m.transition(Phase.Id.VOTING); m.transition(Phase.Id.EXECUTION); m.transition(Phase.Id.MAFIA)
 	await create_timer(1.0).timeout
 	var me: Player = _s("Players").get_node("1")
-	_check("target before hideout rejected", not ops.server_set_target(1, cit))
-	pm.server_request_exit(1)
+	_check("mafia starts inside hideout", pm.state_of(1) == PresenceRules.State.HIDEOUT)
+	_check("attack from inside hideout rejected", not ops.server_attack(1))
+	_check("mafia can leave hideout", pm.server_request_exit(1))
+	_check("target outside hideout rejected", not ops.server_set_target(1, cit))
 	me.global_position = _s("Hideout").entrance_position() + Vector2(0, 20)
 	_check("mafia in hideout", pm.server_request_enter_hideout(1))
 	_check("cannot target a mafia", not ops.server_set_target(1, 1))

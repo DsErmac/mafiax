@@ -7,7 +7,9 @@
 | **Guest** | EOS device-id login (anonymous) | voice, online lobbies, local achievements |
 | **Offline** | nothing online | practice mode, local achievements |
 
-"Remember my choice" stores the method in `user://auth.cfg`; Epic accounts use EOS persistent auth, so the next start needs no browser. Sign out from the profile card (main menu) or Settings.
+Guest sign-in is chosen on the auth screen at each launch. The device identity remains available, but the game does not start a network login before showing the first screen; this keeps Offline accessible if EOS setup is slow.
+
+"Remember my choice" stores the method in `user://auth.cfg`; Offline enters automatically on the next launch, Guest waits for a click, and Epic accounts use EOS persistent auth so the next start needs no browser. Sign out from the profile card (main menu) or Settings.
 Implementation: `AuthService` autoload (`scripts/networking/auth_service.gd`), screen `scenes/menu/AuthScreen.tscn`.
 
 ### What was verified

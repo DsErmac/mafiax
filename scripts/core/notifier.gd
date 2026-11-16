@@ -22,7 +22,7 @@ func _ready() -> void:
 
 
 ## kind: "info" | "gold" | "good" | "bad"
-func show_toast(title: String, text: String = "", icon: String = "info", kind: String = "info", seconds: float = 4.5) -> void:
+func show_toast(title: String, text: String = "", icon: String = "info", kind: String = "info", seconds: float = 3.25) -> void:
 	var card := PanelContainer.new()
 	card.theme_type_variation = &"GoldPanel" if kind == "gold" else &"ToastPanel"
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -66,6 +66,6 @@ func show_toast(title: String, text: String = "", icon: String = "info", kind: S
 	Services.sfx("win" if kind == "gold" else "toast", -6.0 if kind == "gold" else -3.0)
 	var tw := create_tween()
 	tw.tween_property(card, "modulate:a", 1.0, 0.25)
-	tw.tween_interval(seconds)
+	tw.tween_interval(clampf(seconds, 1.5, 4.0))
 	tw.tween_property(card, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(card.queue_free)

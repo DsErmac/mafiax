@@ -52,7 +52,7 @@ func tick(delta: float) -> void:
 
 
 func _auto_advance() -> void:
-	var next: Phase.Id = Phase.NEXT.get(phase, phase)
+	var next: Phase.Id = Phase.next_of(phase, settings.doctor_count > 0)
 	if (phase == Phase.Id.EXECUTION or phase == Phase.Id.DEATH_RESOLUTION) \
 			and win_check.is_valid() and win_check.call():
 		next = Phase.Id.GAME_OVER

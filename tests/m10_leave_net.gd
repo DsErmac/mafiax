@@ -12,6 +12,7 @@ var _my_state := 0
 var _tallies: Array = []
 var _game_over: Array = []
 var _left := false
+var _spectator_controls_seen := false
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -122,6 +123,10 @@ func _client(net: Node) -> void:
 				day.voting_opened.connect(func(_a): _maybe_leave_after_vote(day, net))
 		if lt:
 			_my_state = lt.my_state
+		if late and _my_state == LifeState.Id.GHOST:
+			var spectator := _s("SpectatorPanel")
+			_spectator_controls_seen = _spectator_controls_seen or (spectator != null
+				and spectator.get("_panel").visible)
 		if rd:
 			_role = rd.my_role
 		if mode == "quit" and rd and rd.my_role == Roles.Id.MAFIA and not _left:
@@ -151,6 +156,7 @@ func _finish() -> void:
 		_check("remaining client heard Town won", _game_over == [WinRules.Winner.TOWN])
 	elif late:
 		_check("spectator was a ghost without a role", _my_state == LifeState.Id.GHOST and _role == Roles.Id.UNKNOWN)
+		_check("late spectator saw camera controls", _spectator_controls_seen)
 		_check("spectator was told the vote result", _tallies == [[0, false]])
 	else:
 		_check("stayed in the match and saw the empty tally", _tallies == [[0, false]])

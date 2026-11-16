@@ -7,6 +7,7 @@ extends Resource
 @export var execution: float = 10.0
 @export var mafia: float = 90.0
 @export var detective: float = 90.0
+@export var doctor: float = 45.0
 @export var death_resolution: float = 5.0
 @export var morning: float = 15.0
 @export_group("Night actions")
@@ -25,6 +26,9 @@ extends Resource
 ## 0 = automatic (about one Mafia per 3.3 players).
 @export var mafia_count: int = 0
 @export var detective_count: int = 1
+## 0 or 1 each; chosen by the host in the lobby.
+@export var doctor_count: int = 0
+@export var jester_count: int = 0
 @export_group("")
 @export var time_scale: float = 1.0
 
@@ -37,6 +41,7 @@ func duration_of(phase: Phase.Id) -> float:
 		Phase.Id.EXECUTION: d = execution
 		Phase.Id.MAFIA: d = mafia
 		Phase.Id.DETECTIVE: d = detective
+		Phase.Id.DOCTOR: d = doctor
 		Phase.Id.DEATH_RESOLUTION: d = death_resolution
 		Phase.Id.MORNING: d = morning
 	return d / maxf(time_scale, 0.001)

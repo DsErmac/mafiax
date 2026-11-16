@@ -9,6 +9,8 @@ signal target_changed(target_id: int)
 signal noise_heard(text: String)
 signal sighting(text: String)
 signal attack_result(ok: bool, text: String)
+signal team_attack_completed
+signal strike_recorded(attacker: int, target: int, blocked: bool)
 
 @export var match_controller: MatchController
 @export var role_director: RoleDirector
@@ -18,6 +20,7 @@ signal attack_result(ok: bool, text: String)
 @export var players: Node2D
 
 var target_id := 0  # Mafia clients: the current shared target
+var team_attack_done := false  # Mafia clients: confirmed team action this night
 ## Server record of Mafia who were still outside when the phase ended.
 var late_returners: Array[int] = []
 
@@ -29,6 +32,7 @@ var _night := 0  # invalidates running attack coroutines
 func _ready() -> void:
 	for h in get_tree().get_nodes_in_group("houses"):
 		h.door_used.connect(_on_door)
+	match_controller.phase_changed.connect(_on_phase_local)
 	if multiplayer.is_server():
 		match_controller.phase_changed.connect(_on_phase_changed)
 		presence.curfew_forced.connect(_on_curfew_forced)
@@ -110,27 +114,69 @@ func player_left(peer: int) -> void:
 				_send_int(_target_set, p, 0)
 
 
+func remap_peer(old_peer: int, new_peer: int) -> void:
+	if _target == old_peer:
+		_target = new_peer
+	if target_id == old_peer:
+		target_id = new_peer
+	var i := late_returners.find(old_peer)
+	if i >= 0:
+		late_returners[i] = new_peer
+
+
+func sync_to(peer_id: int) -> void:
+	if role_director.role_of(peer_id) != Roles.Id.MAFIA:
+		return
+	_send_int(_target_set, peer_id, _target)
+	if _attack_done:
+		_send_int(_team_attack_set, peer_id, 1)
+
+
 func current_target() -> int:
 	return _target
 
 
 func server_attack(attacker: int) -> bool:
-	if not _is_active_mafia(attacker) or _attack_done or _target == 0:
+	if not _is_active_mafia(attacker):
+		return false
+	if _attack_done:
+		_send_bool_text(attack_result, attacker, false, "The team has already attacked tonight.")
+		return false
+	if _target == 0:
+		_send_bool_text(attack_result, attacker, false, "Choose a target in the hideout first.")
 		return false
 	if presence.state_of(attacker) != PresenceRules.State.OUTSIDE:
+		_send_bool_text(attack_result, attacker, false, "Leave the hideout before attacking.")
 		return false
 	var house := presence.home_of(_target)
-	if house == null or not match_controller.get_player_ids().has(_target) or presence.state_of(_target) != PresenceRules.State.HOME \
-			or not presence.is_near(attacker, house.entrance_position()):
+	if house == null or not match_controller.get_player_ids().has(_target):
+		_send_bool_text(attack_result, attacker, false, "Your target is no longer available. Choose another.")
 		return false
+	if presence.state_of(_target) != PresenceRules.State.HOME:
+		_send_bool_text(attack_result, attacker, false, "The target is away from home. Wait or choose another.")
+		return false
+	if not presence.is_near(attacker, house.entrance_position()):
+		_send_bool_text(attack_result, attacker, false, "Move closer to your target's door.")
+		return false
+	var doctor := get_node_or_null("../DoctorOps") as DoctorOps
+	if doctor and doctor.is_protected(_target):
+		_attack_done = true
+		strike_recorded.emit(attacker, _target, true)
+		_announce_attack_done()
+		doctor.notify_saved(_target)
+		_send_bool_text(attack_result, attacker, false, "%s was protected - the attack failed! Slip away." % PlayerNames.of(_target))
+		return true
 	if not life.damage(_target):
+		_send_bool_text(attack_result, attacker, false, "The attack could not be completed.")
 		return false
 	_attack_done = true
+	strike_recorded.emit(attacker, _target, false)
+	_announce_attack_done()
 	_run_attack(attacker, _target, house)
 	return true
 
 
-func _run_attack(attacker: int, victim: int, house: House) -> void:
+func _run_attack(attacker: int, _victim: int, house: House) -> void:
 	var night := _night
 	var s := match_controller.settings
 	var attack_t := s.scaled(s.attack_duration)
@@ -138,7 +184,8 @@ func _run_attack(attacker: int, victim: int, house: House) -> void:
 	var witnesses := _witnesses(house, attacker)
 	relay.set_locked(attacker, true)
 	relay.grant_witness(attacker, witnesses, attack_t + sight_t)
-	_fx.rpc(attacker, true, true, true)
+	if BotPeers.is_online():
+		_fx.rpc(attacker, true, true, true)
 	_fx_local(attacker, true, true, true)
 	_send_bool_text(attack_result, attacker, true, "Attack done. Slip away and get home before the phase ends.")
 	for w in witnesses:
@@ -147,7 +194,8 @@ func _run_attack(attacker: int, victim: int, house: House) -> void:
 	if night != _night:
 		return
 	relay.set_locked(attacker, false)
-	_fx.rpc(attacker, true, false, false)
+	if BotPeers.is_online():
+		_fx.rpc(attacker, true, false, false)
 	_fx_local(attacker, true, false, false)
 	var steps := maxi(1, int(sight_t))
 	var prev := _pos(attacker)
@@ -160,7 +208,8 @@ func _run_attack(attacker: int, victim: int, house: House) -> void:
 		prev = now
 		for w in witnesses:
 			_send_text(_sighting, w, "You glimpse a dark figure heading %s." % h if h != "" else "You glimpse a dark figure lingering outside.")
-	_fx.rpc(attacker, false, false, false)
+	if BotPeers.is_online():
+		_fx.rpc(attacker, false, false, false)
 	_fx_local(attacker, false, false, false)
 
 
@@ -196,8 +245,21 @@ func _on_phase_changed(new_phase: Phase.Id) -> void:
 			var id := p.name.to_int()
 			if role_director.role_of(id) == Roles.Id.MAFIA:
 				relay.set_locked(id, false)
-				_fx.rpc(id, false, false, false)
+				if BotPeers.is_online():
+					_fx.rpc(id, false, false, false)
 				_fx_local(id, false, false, false)
+
+
+func _on_phase_local(new_phase: Phase.Id) -> void:
+	if new_phase == Phase.Id.MAFIA:
+		target_id = 0
+		team_attack_done = false
+
+
+func _announce_attack_done() -> void:
+	for peer in match_controller.get_player_ids():
+		if role_director.role_of(peer) == Roles.Id.MAFIA:
+			_send_int(_team_attack_set, peer, 1)
 
 
 func _on_curfew_forced(peer_id: int) -> void:
@@ -212,21 +274,21 @@ func _on_curfew_forced(peer_id: int) -> void:
 func _send_int(c: Callable, peer: int, v: int) -> void:
 	if peer == multiplayer.get_unique_id():
 		c.call(v)
-	else:
+	elif not BotPeers.is_bot(peer):
 		c.rpc_id(peer, v)
 
 
 func _send_text(c: Callable, peer: int, text: String) -> void:
 	if peer == multiplayer.get_unique_id():
 		c.call(text)
-	else:
+	elif not BotPeers.is_bot(peer):
 		c.rpc_id(peer, text)
 
 
 func _send_bool_text(sig: Signal, peer: int, ok: bool, text: String) -> void:
 	if peer == multiplayer.get_unique_id():
 		sig.emit(ok, text)
-	else:
+	elif not BotPeers.is_bot(peer):
 		_attack_result_rpc.rpc_id(peer, ok, text)
 
 
@@ -234,6 +296,12 @@ func _send_bool_text(sig: Signal, peer: int, ok: bool, text: String) -> void:
 func _target_set(id: int) -> void:
 	target_id = id
 	target_changed.emit(id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _team_attack_set(_value: int) -> void:
+	team_attack_done = true
+	team_attack_completed.emit()
 
 
 @rpc("authority", "call_remote", "reliable")

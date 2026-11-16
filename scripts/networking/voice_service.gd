@@ -35,7 +35,6 @@ var _policy_set := false
 var _applied_recv: Dictionary = {}  # puid -> {"on": bool, "vol": float}
 var _applied_send := -1
 var _applied_send_vol := -1.0
-var _applied_out := -1.0
 var _timer := 0.0
 var _joining := false
 var _room := ""

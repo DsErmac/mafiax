@@ -1,10 +1,7 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/loading_screen.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/ui/bg_sky.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/ui/bg_city_near.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/ui/vignette.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/ui/logo.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/ui/boot_splash.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/char_3.png" id="6"]
 [ext_resource type="Texture2D" path="res://assets/ui/spinner.png" id="7"]
 
@@ -27,44 +24,6 @@ grow_vertical = 2
 texture = ExtResource("2")
 expand_mode = 1
 stretch_mode = 6
-
-[node name="City" type="TextureRect" parent="."]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -300.0
-grow_horizontal = 2
-grow_vertical = 0
-texture = ExtResource("3")
-expand_mode = 1
-stretch_mode = 6
-
-[node name="Vignette" type="TextureRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("4")
-expand_mode = 1
-stretch_mode = 6
-
-[node name="Logo" type="TextureRect" parent="."]
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -250.0
-offset_top = 70.0
-offset_right = 250.0
-offset_bottom = 240.0
-grow_horizontal = 2
-texture = ExtResource("5")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="Dots" type="Label" parent="."]
 unique_name_in_owner = true
@@ -104,7 +63,7 @@ show_percentage = false
 unique_name_in_owner = true
 scale = Vector2(1.1, 1.1)
 texture = ExtResource("6")
-hframes = 4
+hframes = 6
 
 [node name="TipPanel" type="PanelContainer" parent="."]
 layout_mode = 1

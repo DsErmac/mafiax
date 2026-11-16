@@ -1,6 +1,8 @@
 extends Modal
 ## Trophy room: every achievement with progress, plus a few profile counters.
 
+const OfficePanelLayout := preload("res://scripts/ui/office_panel_layout.gd")
+
 enum Filter { ALL, UNLOCKED, LOCKED }
 
 @onready var _list: VBoxContainer = %List
@@ -18,6 +20,8 @@ var _group := ButtonGroup.new()
 
 
 func _after_ready() -> void:
+	get_viewport().size_changed.connect(func() -> void: OfficePanelLayout.apply(self, 720.0, 640.0))
+	OfficePanelLayout.apply(self, 720.0, 640.0)
 	_service = Services.node("AchievementService")
 	_close.pressed.connect(close)
 	var names := ["All", "Unlocked", "Locked"]
@@ -52,7 +56,7 @@ func _rebuild() -> void:
 	_points.text = "%d / %d pts" % [_service.points(), AchievementDefs.total_points()]
 	_stats.text = "Matches: %d     Wins: %d     Votes: %d     Voice: %d min" % [
 		int(_service.value("matches_played")),
-		int(_service.value("wins_town") + _service.value("wins_mafia")),
+		int(_service.value("wins_town") + _service.value("wins_mafia") + _service.value("wins_jester")),
 		int(_service.value("votes_cast")),
 		int(_service.value("voice_seconds") / 60.0)]
 	var defs := AchievementDefs.ALL.duplicate()
@@ -97,14 +101,14 @@ func _row(d: Dictionary, got: bool) -> Control:
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	col.add_theme_constant_override("separation", 0)
-	var hidden: bool = d.get("secret", false) and not got
+	var secret_locked: bool = d.get("secret", false) and not got
 	var t := Label.new()
-	t.text = "Secret achievement" if hidden else d.title
+	t.text = "Secret achievement" if secret_locked else d.title
 	t.theme_type_variation = &"GoldLabel" if got else &"Label"
 	t.add_theme_font_size_override("font_size", 22)
 	col.add_child(t)
 	var s := Label.new()
-	s.text = "Keep playing to find out." if hidden else d.desc
+	s.text = "Keep playing to find out." if secret_locked else d.desc
 	s.theme_type_variation = &"MutedLabel"
 	s.add_theme_font_size_override("font_size", 16)
 	s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

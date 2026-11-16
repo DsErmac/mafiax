@@ -24,14 +24,18 @@ func _ready() -> void:
 		m.closed.connect(func() -> void: _modal_open = false)
 		add_child(m))
 	_leave.pressed.connect(func() -> void:
-		Services.node("EosService").leave_async()
 		Services.node("Net").close()
+		Services.node("EosService").leave_async()
 		Services.go(MAIN_MENU))
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and not _modal_open:
 		get_viewport().set_input_as_handled()
+		var casebook := get_parent().get_node_or_null("CasebookPanel")
+		if casebook and casebook.is_open():
+			casebook.close()
+			return
 		if _root.visible:
 			close()
 		else:

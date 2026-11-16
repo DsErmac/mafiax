@@ -9,6 +9,8 @@ signal tool_changed(tool: DetectiveTool.Id)
 signal investigation_result(target_id: int, role: Roles.Id)
 signal shot_fired(target_id: int)
 signal action_failed(text: String)
+signal action_status_changed(done: bool)
+signal action_recorded(detective: int, target: int, tool: DetectiveTool.Id)
 
 @export var match_controller: MatchController
 @export var role_director: RoleDirector
@@ -18,17 +20,20 @@ signal action_failed(text: String)
 ## Client (Detective only): what the server told us.
 var my_tool: DetectiveTool.Id = DetectiveTool.Id.NONE
 var my_pistol_used := false
+var my_action_done := false
 var results: Dictionary = {}  # target_id -> Roles.Id, every investigation so far
 
 # Server state.
 var _tool: Dictionary = {}  # peer -> DetectiveTool.Id for the current night
 var _acted: Dictionary = {}  # peer -> true once tonight's action is spent
 var _pistol_used: Dictionary = {}  # peer -> true for the rest of the match
+var _result_history: Dictionary = {}  # detective peer -> {target -> true role}
 
 
 func _ready() -> void:
 	for h in get_tree().get_nodes_in_group("houses"):
 		h.door_used.connect(_on_door)
+	match_controller.phase_changed.connect(_on_phase_local)
 	if multiplayer.is_server():
 		match_controller.phase_changed.connect(_on_phase_changed)
 
@@ -121,20 +126,26 @@ func server_act(peer: int, target: int) -> bool:
 		_deliver_failed(peer, "No one answers the door.")
 		return false
 	_acted[peer] = true
+	action_recorded.emit(peer, target, tool)
 	if tool == DetectiveTool.Id.BRIEFCASE:
 		# The target is told nothing. Only the Detective learns the real role.
-		_deliver_result(peer, target, role_director.role_of(target))
+		var found_role := role_director.role_of(target)
+		var history: Dictionary = _result_history.get(peer, {})
+		history[target] = found_role
+		_result_history[peer] = history
+		_deliver_result(peer, target, found_role)
 	else:
 		_pistol_used[peer] = true  # consumed by firing, whatever the outcome
 		life.damage(target)  # Alive -> Dying; no effect on someone already Dying
 		_deliver_shot(peer, target)
-		_sync(peer)
+	_sync(peer)
 	return true
 
 
 func _on_phase_changed(new_phase: Phase.Id) -> void:
 	if new_phase == Phase.Id.LOBBY:
 		_pistol_used.clear()
+		_result_history.clear()
 	if new_phase == Phase.Id.DETECTIVE or new_phase == Phase.Id.LOBBY or new_phase == Phase.Id.DAY:
 		var peers := _tool.keys()
 		_tool.clear()
@@ -142,43 +153,78 @@ func _on_phase_changed(new_phase: Phase.Id) -> void:
 		for p in peers:
 			_sync(p)
 
+
+func remap_peer(old_peer: int, new_peer: int) -> void:
+	for table in [_tool, _acted, _pistol_used, _result_history]:
+		if table.has(old_peer):
+			table[new_peer] = table[old_peer]
+			table.erase(old_peer)
+	# A detective's prior target can itself be the reconnecting participant.
+	for detective in _result_history:
+		var history: Dictionary = _result_history[detective]
+		if history.has(old_peer):
+			history[new_peer] = history[old_peer]
+			history.erase(old_peer)
+	if results.has(old_peer):
+		results[new_peer] = results[old_peer]
+		results.erase(old_peer)
+
+
+func sync_to(peer_id: int) -> void:
+	if role_director.role_of(peer_id) != Roles.Id.DETECTIVE:
+		return
+	_sync(peer_id)
+	var history: Dictionary = _result_history.get(peer_id, {})
+	for target in history:
+		_deliver_result(peer_id, int(target), history[target])
+
+
+func _on_phase_local(new_phase: Phase.Id) -> void:
+	if role_director.my_role == Roles.Id.DETECTIVE and (new_phase == Phase.Id.DETECTIVE or new_phase == Phase.Id.LOBBY or new_phase == Phase.Id.DAY):
+		my_tool = DetectiveTool.Id.NONE
+		my_action_done = false
+		tool_changed.emit(my_tool)
+		action_status_changed.emit(false)
+
 #endregion
 
 #region Delivery (always rpc_id to the Detective only)
 
 func _sync(peer: int) -> void:
 	if peer == multiplayer.get_unique_id():
-		_apply_state(tool_of(peer), pistol_used(peer))
-	else:
-		_apply_state.rpc_id(peer, tool_of(peer), pistol_used(peer))
+		_apply_state(tool_of(peer), pistol_used(peer), _acted.has(peer))
+	elif not BotPeers.is_bot(peer):
+		_apply_state.rpc_id(peer, tool_of(peer), pistol_used(peer), _acted.has(peer))
 
 
 func _deliver_result(peer: int, target: int, role: Roles.Id) -> void:
 	if peer == multiplayer.get_unique_id():
 		_receive_result(target, role)
-	else:
+	elif not BotPeers.is_bot(peer):
 		_receive_result.rpc_id(peer, target, role)
 
 
 func _deliver_shot(peer: int, target: int) -> void:
 	if peer == multiplayer.get_unique_id():
 		_receive_shot(target)
-	else:
+	elif not BotPeers.is_bot(peer):
 		_receive_shot.rpc_id(peer, target)
 
 
 func _deliver_failed(peer: int, text: String) -> void:
 	if peer == multiplayer.get_unique_id():
 		_receive_failed(text)
-	else:
+	elif not BotPeers.is_bot(peer):
 		_receive_failed.rpc_id(peer, text)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _apply_state(tool: int, used: bool) -> void:
+func _apply_state(tool: int, used: bool, done: bool) -> void:
 	my_tool = tool as DetectiveTool.Id
 	my_pistol_used = used
+	my_action_done = done
 	tool_changed.emit(my_tool)
+	action_status_changed.emit(done)
 
 
 @rpc("authority", "call_remote", "reliable")

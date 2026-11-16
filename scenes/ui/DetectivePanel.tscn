@@ -44,7 +44,7 @@ custom_minimum_size = Vector2(0, 64)
 theme_type_variation = &"SecondaryButton"
 theme_override_font_sizes/font_size = 19
 size_flags_horizontal = 3
-text = "Briefcase (ID check)"
+text = "ID CHECK"
 
 [node name="PistolButton" type="Button" parent="Panel/VBox/Buttons"]
 layout_mode = 2

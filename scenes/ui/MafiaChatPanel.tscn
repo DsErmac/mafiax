@@ -59,6 +59,12 @@ theme_type_variation = &"GoldLabel"
 theme_override_font_sizes/font_size = 20
 text = "Team target: none"
 
+[node name="Instructions" type="Label" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Set a target, then leave and attack at their house."
+autowrap_mode = 3
+
 [node name="Log" type="RichTextLabel" parent="Panel/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -68,3 +74,8 @@ scroll_following = true
 [node name="Input" type="LineEdit" parent="Panel/VBox"]
 layout_mode = 2
 placeholder_text = "Whisper to your partners..."
+
+[node name="LeaveButton" type="Button" parent="Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+text = "Leave hideout"

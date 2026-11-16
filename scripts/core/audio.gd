@@ -3,6 +3,12 @@ extends Node
 
 const SFX_DIR := "res://assets/audio/sfx_%s.wav"
 const MUSIC_DIR := "res://assets/audio/music_%s.wav"
+const CAPTIONS := {
+	"knock": "[Knocking]", "door": "[Door opens]", "attack": "[Attack]",
+	"gunshot": "[Gunshot]", "gavel": "[Gavel strikes]", "bell": "[Bell rings]",
+	"night": "[Night falls]", "heartbeat": "[Heartbeat]", "drop": "[Trapdoor opens]",
+	"ghost": "[Ghostly sound]", "vote": "[Vote cast]",
+}
 
 var _cache: Dictionary = {}
 var _sfx_players: Array[AudioStreamPlayer] = []
@@ -10,6 +16,9 @@ var _music: Array[AudioStreamPlayer] = []
 var _current_music := ""
 var _music_slot := 0
 var _music_tween: Tween
+var _caption_card: PanelContainer
+var _caption_label: Label
+var _caption_timer: Timer
 
 
 func _ready() -> void:
@@ -35,6 +44,7 @@ func _ready() -> void:
 	if gs:
 		gs.changed.connect(_apply_volumes)
 	_apply_volumes()
+	_build_caption_ui()
 	get_tree().node_added.connect(_on_node_added)
 
 
@@ -46,6 +56,8 @@ func _apply_volumes() -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Music"), mv <= 0.001)
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"), linear_to_db(maxf(sv, 0.0001)))
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("SFX"), sv <= 0.001)
+	if _caption_card and gs and not gs.sound_captions:
+		_caption_card.hide()
 
 
 func _stream(path: String) -> AudioStream:
@@ -55,6 +67,7 @@ func _stream(path: String) -> AudioStream:
 
 
 func play(sound: String, volume_db: float = 0.0, pitch_variance: float = 0.0) -> void:
+	_show_caption(sound)
 	if _sfx_players.is_empty():
 		return  # not initialised yet (e.g. headless test scripts)
 	var s := _stream(SFX_DIR % sound)
@@ -70,6 +83,56 @@ func play(sound: String, volume_db: float = 0.0, pitch_variance: float = 0.0) ->
 	# all busy: steal the first
 	_sfx_players[0].stream = s
 	_sfx_players[0].play()
+
+
+func _build_caption_ui() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "SoundCaptions"
+	layer.layer = 88
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(layer)
+	var canvas := Control.new()
+	canvas.name = "Canvas"
+	canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(canvas)
+	_caption_card = PanelContainer.new()
+	_caption_card.name = "CaptionCard"
+	_caption_card.theme_type_variation = &"ToastPanel"
+	_caption_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(_caption_card)
+	_caption_label = Label.new()
+	_caption_label.name = "CaptionText"
+	_caption_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_caption_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_caption_label.theme_type_variation = &"MutedLabel"
+	_caption_label.add_theme_font_size_override("font_size", 18)
+	_caption_card.add_child(_caption_label)
+	_caption_card.hide()
+	_caption_timer = Timer.new()
+	_caption_timer.one_shot = true
+	_caption_timer.timeout.connect(func() -> void: _caption_card.hide())
+	add_child(_caption_timer)
+	get_viewport().size_changed.connect(_layout_caption)
+	_layout_caption.call_deferred()
+
+
+func _layout_caption() -> void:
+	if _caption_card == null:
+		return
+	var view := get_viewport().get_visible_rect().size
+	var width := minf(310.0, view.x - 28.0)
+	_caption_card.position = Vector2((view.x - width) / 2.0, view.y * 0.64 if view.x < 600.0 else view.y - 130.0)
+	_caption_card.size = Vector2(width, 52.0)
+
+
+func _show_caption(sound: String) -> void:
+	var gs := get_node_or_null("/root/GameSettings")
+	if _caption_card == null or gs == null or not gs.sound_captions or not CAPTIONS.has(sound):
+		return
+	_caption_label.text = CAPTIONS[sound]
+	_caption_card.show()
+	_caption_timer.start(2.2)
 
 
 func play_music(track: String, fade: float = 1.2) -> void:
@@ -92,7 +155,7 @@ func play_music(track: String, fade: float = 1.2) -> void:
 			wav = wav.duplicate()
 			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			wav.loop_begin = 0
-			wav.loop_end = wav.data.size() / 2  # 16-bit mono samples
+			wav.loop_end = int(wav.data.size() / 2.0)  # 16-bit mono samples
 			_cache[MUSIC_DIR % track] = wav
 			s = wav
 		nw.stream = s
@@ -127,13 +190,11 @@ func _hover(b: BaseButton) -> void:
 	if b.disabled:
 		return
 	play("hover", -6.0, 0.05)
-	b.pivot_offset = b.size / 2.0
-	var t := b.create_tween()
-	t.tween_property(b, "scale", Vector2(1.06, 1.06), 0.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# Scaling clipped settings and scroll-list buttons against their containers.
+	# The opaque hover style already gives visible feedback.
 
 
 func _unhover(b: BaseButton) -> void:
-	var t := b.create_tween()
-	t.tween_property(b, "scale", Vector2.ONE, 0.12)
+	b.scale = Vector2.ONE
 
 #endregion
